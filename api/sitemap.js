@@ -5,7 +5,13 @@ export default function handler(req, res) {
   const pages = [
     ["/", "1.0", "daily"],
     ["/prices", "0.8", "weekly"],
-    ["/contact", "0.7", "monthly"]
+    ["/contact", "0.7", "monthly"],
+    ["/centar-escort", "0.9", "weekly"],
+    ["/aerodrom-escort", "0.8", "weekly"],
+    ["/karpos-escort", "0.8", "weekly"],
+    ["/cair-escort", "0.7", "weekly"],
+    ["/kisela-voda-escort", "0.7", "weekly"],
+    ["/vodno-escort", "0.7", "weekly"]
   ];
   const urls = pages.map(([p, pr, ch]) =>
     `  <url>\n    <loc>${BASE}${p}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>${ch}</changefreq>\n    <priority>${pr}</priority>\n  </url>`
