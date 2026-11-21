@@ -1,1 +1,17 @@
+const BASE = "https://www.macedoniaescort.com";
 
+export default function handler(req, res) {
+  const today = new Date().toISOString().slice(0, 10);
+  const pages = [
+    ["/", "1.0", "daily"],
+    ["/prices", "0.8", "weekly"],
+    ["/contact", "0.7", "monthly"]
+  ];
+  const urls = pages.map(([p, pr, ch]) =>
+    `  <url>\n    <loc>${BASE}${p}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>${ch}</changefreq>\n    <priority>${pr}</priority>\n  </url>`
+  ).join("\n");
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>`;
+  res.setHeader("Content-Type", "application/xml; charset=utf-8");
+  res.setHeader("Cache-Control", "public, max-age=3600");
+  res.status(200).send(xml);
+}
