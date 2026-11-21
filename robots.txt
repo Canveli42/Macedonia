@@ -1,1 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /api/
 
+Sitemap: https://www.macedoniaescort.com/sitemap.xml
