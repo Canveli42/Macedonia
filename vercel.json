@@ -3,7 +3,13 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "rewrites": [
-    { "source": "/sitemap.xml", "destination": "/api/sitemap" }
+    { "source": "/sitemap.xml", "destination": "/api/sitemap" },
+    { "source": "/centar-escort", "destination": "/area?slug=centar-escort" },
+    { "source": "/aerodrom-escort", "destination": "/area?slug=aerodrom-escort" },
+    { "source": "/karpos-escort", "destination": "/area?slug=karpos-escort" },
+    { "source": "/cair-escort", "destination": "/area?slug=cair-escort" },
+    { "source": "/kisela-voda-escort", "destination": "/area?slug=kisela-voda-escort" },
+    { "source": "/vodno-escort", "destination": "/area?slug=vodno-escort" }
   ],
   "headers": [
     {
@@ -12,12 +18,6 @@
         { "key": "X-Content-Type-Options", "value": "nosniff" },
         { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
         { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
-      ]
-    },
-    {
-      "source": "/girls/(.*)",
-      "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=604800" }
       ]
     }
   ]
