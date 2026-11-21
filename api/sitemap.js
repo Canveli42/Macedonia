@@ -6,6 +6,7 @@ export default function handler(req, res) {
     ["/", "1.0", "daily"],
     ["/prices", "0.8", "weekly"],
     ["/contact", "0.7", "monthly"],
+    ["/skopje-night-guide", "0.7", "monthly"],
     ["/centar-escort", "0.9", "weekly"],
     ["/aerodrom-escort", "0.8", "weekly"],
     ["/karpos-escort", "0.8", "weekly"],
