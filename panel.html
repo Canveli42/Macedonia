@@ -1,139 +1,392 @@
 <!DOCTYPE html>
-<html lang="tr"><head><meta charset="utf-8">
+<html lang="tr">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Panel · Red Diamond</title>
 <meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#111111">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23111'/%3E%3Cpath d='M16 5l9 9-9 13-9-13z' fill='%23e11d2e'/%3E%3C/svg%3E">
 <style>
-body{margin:0;background:#0a1020;color:#e9eef6;font:15px/1.6 system-ui,sans-serif;padding:0 0 40px}
-.wrap{max-width:860px;margin:0 auto;padding:18px}
-.bx{background:#111823;border:1px solid rgba(216,184,120,.18);border-radius:12px;padding:16px;margin-bottom:16px}
-h1{font-size:20px;margin:0 0 4px}
-h2{font-size:16px;margin:0 0 10px}
-p{color:#93a0b4;margin:0 0 12px;font-size:14px}
-input{width:100%;background:#0d1526;border:1px solid rgba(216,184,120,.18);color:#e9eef6;border-radius:9px;padding:11px;font:inherit;margin-bottom:10px}
-button{background:linear-gradient(#f0d9ae,#d8b878);color:#141008;border:0;border-radius:9px;padding:11px 18px;font-weight:700;font-size:14px;cursor:pointer}
-button.o{background:#111823;border:1px solid rgba(216,184,120,.18);color:#f0d9ae}
-button:disabled{opacity:.5;cursor:default}
-.hide{display:none}
-#gate{max-width:330px;margin:50px auto}
-.row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
-.item{display:flex;gap:10px;align-items:center;border-bottom:1px solid rgba(216,184,120,.14);padding:10px 0;font-size:13px}
-.item img{width:70px;height:52px;object-fit:cover;border-radius:7px;flex:none;background:#0d1526}
-.item code{flex:1;word-break:break-all;color:#93a0b4;font-size:11.5px}
-.msg{font-size:13px;color:#f0d9ae;min-height:18px}
-.err{color:#e57373}
-#drop{border:2px dashed rgba(216,184,120,.28);border-radius:12px;padding:24px;text-align:center;color:#93a0b4;margin-bottom:12px}
-#drop.on{border-color:#d8b878;color:#f0d9ae}
-</style></head><body><div class="wrap">
+*{box-sizing:border-box}
+:root{--k:#e11d2e;--b:#161616;--c:#1e1e1e;--y:#2a2a2a;--t:#e9e9e9;--s:#9a9a9a}
+body{margin:0;font:15px/1.5 -apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#0d0d0d;color:var(--t)}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid var(--y);background:var(--b)}
+.marka{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.4px}
+.marka i{width:22px;height:22px;background:var(--k);display:inline-block;clip-path:polygon(50% 0,100% 38%,50% 100%,0 38%)}
+main{max-width:920px;margin:0 auto;padding:22px 18px 80px}
+.kart{background:var(--c);border:1px solid var(--y);border-radius:14px;padding:18px;margin-bottom:18px}
+h1{font-size:19px;margin:0 0 4px}
+h2{font-size:15px;margin:0 0 12px;letter-spacing:.3px;text-transform:uppercase;color:var(--s)}
+p.alt{color:var(--s);font-size:13px;margin:0 0 14px}
+label{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:var(--s);margin:0 0 6px}
+input,select{width:100%;padding:11px 12px;background:#101010;border:1px solid var(--y);border-radius:9px;color:var(--t);font:inherit;outline:none}
+input:focus,select:focus{border-color:var(--k)}
+button{cursor:pointer;font:inherit;border:0;border-radius:9px;padding:11px 16px;font-weight:700;background:var(--k);color:#fff;transition:.15s}
+button:hover{filter:brightness(1.12)}
+button:disabled{opacity:.5;cursor:not-allowed;filter:none}
+button.ghost{background:var(--y);color:var(--t)}
+button.mini{padding:6px 10px;font-size:12px;font-weight:600}
+.alan{margin-bottom:14px}
+#girisKart{max-width:420px;margin:60px auto}
+#cf{display:flex;justify-content:center;margin:14px 0}
+#hata{color:#ff8080;font-size:13px;min-height:18px;margin-top:10px}
+#panel[hidden]{display:none}
+#damla{border:2px dashed var(--y);border-radius:14px;padding:30px 16px;text-align:center;color:var(--s);transition:.15s;cursor:pointer}
+#damla.ust{border-color:var(--k);background:#1a1012;color:var(--t)}
+#damla b{color:var(--k)}
+.ikili{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cubuk{height:9px;background:#101010;border:1px solid var(--y);border-radius:99px;overflow:hidden;margin:12px 0}
+.cubuk i{display:block;height:100%;width:0;background:var(--k);transition:width .2s}
+#sayac{font-size:13px;color:var(--s)}
+#kayit{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;background:#0a0a0a;border:1px solid var(--y);border-radius:9px;padding:10px;height:150px;overflow:auto;white-space:pre-wrap;color:#b6b6b6}
+#kayit .ok{color:#63d18a}#kayit .err{color:#ff8080}
+.liste{margin-top:14px;border-top:1px solid var(--y)}
+.satir{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid #202020;font-size:13px}
+.satir img{width:38px;height:38px;object-fit:cover;border-radius:7px;background:#000;flex:none}
+.satir .ad{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:rtl;text-align:left}
+.satir .bo{color:var(--s);flex:none;font-variant-numeric:tabular-nums}
+@media(max-width:560px){.ikili{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="marka"><i></i> RED DIAMOND · PANEL</div>
+  <button id="cikis" class="ghost mini" hidden>Çıkış</button>
+</header>
+<main>
 
-<div id="gate" class="bx">
-  <h1>Panel girişi</h1>
-  <p>Red Diamond · Skopje</p>
-  <input id="em" type="email" placeholder="E-posta" autocomplete="username">
-  <input id="pw" type="password" placeholder="Şifre" autocomplete="current-password">
-  <button id="login" style="width:100%">Giriş</button>
-  <p class="msg err" id="gmsg"></p>
-</div>
+  <section id="girisKart" class="kart">
+    <h1>Giriş</h1>
+    <p class="alt">Sadece yetkili hesap yükleyebilir.</p>
+    <div class="alan"><label for="ep">E-posta</label><input id="ep" type="email" autocomplete="username" placeholder="mail@ornek.com"></div>
+    <div class="alan"><label for="sf">Şifre</label><input id="sf" type="password" autocomplete="current-password" placeholder="••••••••"></div>
+    <div id="cf"></div>
+    <button id="gir" style="width:100%">Giriş yap</button>
+    <div id="hata"></div>
+  </section>
 
-<div id="app" class="hide">
-  <div class="row">
-    <h1>Görseller</h1>
-    <button class="o" id="out">Çıkış</button>
-  </div>
+  <section id="panel" hidden>
 
-  <div class="bx">
-    <h2>Yükle</h2>
-    <p>Görsel WebP'ye çevrilip en fazla 1600px genişliğe indirilir, sonra yüklenir. Adresi kopyalayıp sayfada kullan.</p>
-    <div id="drop">Dosyaları buraya bırak veya tıkla</div>
-    <input id="file" type="file" accept="image/*" multiple hidden>
-    <p class="msg" id="umsg"></p>
-  </div>
+    <div class="kart">
+      <h2>Görsel yükle</h2>
+      <p class="alt">Sürükle bırak veya tıkla. Dosyalar tarayıcıda <b id="hedefYazi">1600px / %72</b> hedefine göre küçültülüp webp olarak yüklenir.</p>
+      <div class="alan">
+        <label for="hedef">Hedef</label>
+        <select id="hedef">
+          <option value="1600|0.72" selected>Hero — 1600px / %72</option>
+          <option value="1400|0.72">Bölge — 1400px / %72</option>
+          <option value="1200|0.72">Kapak — 1200px / %72</option>
+        </select>
+      </div>
+      <div id="damla">Dosyaları buraya bırak<br><b>veya seçmek için tıkla</b></div>
+      <input id="sec" type="file" accept="image/*" multiple hidden>
+      <div class="cubuk"><i id="cubukYukle"></i></div>
+      <div id="sayacYukle" class="alt" style="margin:0"></div>
+      <div id="kayitYukle"></div>
+    </div>
 
-  <div class="bx">
-    <h2>Yüklenenler</h2>
-    <div id="list"></div>
-  </div>
-</div>
+    <div class="kart">
+      <h2>Tüm görselleri sıkıştır</h2>
+      <p class="alt">Bucket'taki bütün görselleri <b>1600px / %72</b> ile yeniden yazar. Dosya yolu değişmediği için sitedeki bağlantılar bozulmaz. Zaten küçük olanlar atlanır.</p>
+      <div class="ikili">
+        <button id="tumu">Tüm görselleri sıkıştır</button>
+        <button id="durdur" class="ghost" disabled>Durdur</button>
+      </div>
+      <div class="cubuk"><i id="cubukToplu"></i></div>
+      <div id="sayacToplu" class="alt" style="margin:0"></div>
+      <div id="kayitToplu"></div>
+    </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-const SB="https://riwvmnivrjqotiexlegg.supabase.co";
-const KEY="sb_publishable_KsNbUatU2XCyVN03iVrBnQ_uD57Rham";
-const B="img", MAXW=1600, Q=0.72;
-const db=supabase.createClient(SB,KEY);
-const el=i=>document.getElementById(i);
-const msg=(id,t,err)=>{const e=el(id);e.textContent=t;e.className="msg"+(err?" err":"")};
+    <div class="kart">
+      <div style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap">
+        <h2 style="margin:0">Dosyalar</h2>
+        <button id="yenile" class="ghost mini">Yenile</button>
+      </div>
+      <div class="alan" style="margin:12px 0 0"><input id="ara" placeholder="Dosya adı ara…"></div>
+      <div id="liste" class="liste"></div>
+      <div id="sayacListe" class="alt" style="margin-top:10px"></div>
+    </div>
 
-async function shrink(file){
-  const bmp=await createImageBitmap(file);
-  const s=Math.min(1,MAXW/bmp.width);
-  const c=document.createElement("canvas");
-  c.width=Math.max(1,Math.round(bmp.width*s));
-  c.height=Math.max(1,Math.round(bmp.height*s));
-  c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
-  if(bmp.close)bmp.close();
-  return await new Promise(r=>c.toBlob(r,"image/webp",Q));
+  </section>
+</main>
+
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+const URL = 'https://riwvmnivrjqotiexlegg.supabase.co';
+const KEY = 'sb_publishable_KsNbUatU2XCyVN03iVrBnQ_uD57Rham';
+const BUCKET = 'img';
+const SITEKEY = '0x4AAAAAAGJrKVfzeFsacVeT';
+
+const sb = createClient(URL, KEY);
+const $ = id => document.getElementById(id);
+
+let turnstileId = null, token = null, oturum = false, durdu = false;
+let hedefW = 1600, hedefQ = 0.72;
+let listeVeri = [];
+
+/* ---------- yardımcı ---------- */
+const boy = b => b < 1024 ? b + ' B' : b < 1048576 ? (b / 1024).toFixed(0) + ' KB' : (b / 1048576).toFixed(2) + ' MB';
+
+function yaz(kutu, metin, tur) {
+  const d = document.createElement('div');
+  if (tur) d.className = tur;
+  d.textContent = metin;
+  kutu.appendChild(d);
+  kutu.scrollTop = kutu.scrollHeight;
 }
 
-el("login").onclick=async()=>{
-  msg("gmsg","");
-  const {error}=await db.auth.signInWithPassword({email:el("em").value,password:el("pw").value});
-  if(error)return msg("gmsg",error.message,true);
-  start();
-};
-el("out").onclick=async()=>{await db.auth.signOut();location.reload()};
-
-async function start(){
-  const {data:{session}}=await db.auth.getSession();
-  if(!session)return;
-  el("gate").classList.add("hide");
-  el("app").classList.remove("hide");
-  draw();
+function slug(s) {
+  return s.toLowerCase().replace(/[^a-z0-9.]+/g, '-').replace(/^-+|-+$/g, '').replace(/\.[a-z0-9]+$/, '');
 }
 
-async function draw(){
-  const {data,error}=await db.storage.from(B).list("",{limit:200,sortBy:{column:"created_at",order:"desc"}});
-  if(error)return el("list").innerHTML='<p class="err">'+error.message+'</p>';
-  const files=(data||[]).filter(f=>f.name&&!f.name.endsWith("/"));
-  el("list").innerHTML=files.map(f=>{
-    const u=db.storage.from(B).getPublicUrl(f.name).data.publicUrl;
-    return '<div class="item"><img src="'+u+'" alt="" loading="lazy"><code>'+f.name+'</code>'+
-      '<button class="o" data-c="'+u+'">kopyala</button><button class="o" data-d="'+f.name+'">sil</button></div>';
-  }).join("")||'<p>Henüz görsel yok.</p>';
-  el("list").querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{
-    navigator.clipboard.writeText(b.dataset.c);
-    msg("umsg","Adres kopyalandı");
+async function sikistir(file, maxW, q) {
+  const bm = await createImageBitmap(file);
+  const olcek = Math.min(1, maxW / bm.width);
+  const w = Math.max(1, Math.round(bm.width * olcek));
+  const h = Math.max(1, Math.round(bm.height * olcek));
+  const cv = document.createElement('canvas');
+  cv.width = w; cv.height = h;
+  const cx = cv.getContext('2d');
+  cx.imageSmoothingQuality = 'high';
+  cx.drawImage(bm, 0, 0, w, h);
+  if (bm.close) bm.close();
+  const blob = await new Promise(r => cv.toBlob(r, 'image/webp', q));
+  if (!blob) throw new Error('dönüştürme başarısız');
+  return blob;
+}
+
+/* ---------- turnstile ---------- */
+function cfKur() {
+  if (!window.turnstile || turnstileId !== null) return;
+  turnstileId = turnstile.render('#cf', {
+    sitekey: SITEKEY,
+    theme: 'dark',
+    callback: t => { token = t; }
   });
-  el("list").querySelectorAll("[data-d]").forEach(b=>b.onclick=async()=>{
-    if(!confirm(b.dataset.d+" silinsin mi?"))return;
-    await db.storage.from(B).remove([b.dataset.d]);draw();
-  });
 }
 
-async function upload(files){
-  const arr=[...files].filter(f=>f.type.startsWith("image/"));
-  if(!arr.length)return;
-  let n=0;
-  for(const f of arr){
-    msg("umsg","Yükleniyor… ("+(n+1)+"/"+arr.length+")");
-    try{
-      const blob=await shrink(f);
-      const name=Date.now()+"-"+Math.random().toString(36).slice(2,7)+".webp";
-      const {error}=await db.storage.from(B).upload(name,blob,{contentType:"image/webp",cacheControl:"31536000"});
-      if(error)throw error;
-      n++;
-    }catch(e){msg("umsg","HATA: "+e.message,true)}
+const cfBekle = setInterval(() => {
+  if (window.turnstile) { clearInterval(cfBekle); cfKur(); }
+}, 250);
+
+/* ---------- oturum ---------- */
+function panelAc(ac) {
+  oturum = ac;
+  $('girisKart').hidden = ac;
+  $('panel').hidden = !ac;
+  $('cikis').hidden = !ac;
+  if (ac) listeCek();
+}
+
+sb.auth.getSession().then(({ data }) => panelAc(!!data.session));
+sb.auth.onAuthStateChange((_e, s) => panelAc(!!s));
+
+$('cikis').onclick = async () => { await sb.auth.signOut(); location.reload(); };
+
+$('gir').onclick = async () => {
+  $('hata').textContent = '';
+  const ep = $('ep').value.trim(), sf = $('sf').value;
+  if (!ep || !sf) { $('hata').textContent = 'E-posta ve şifre gerekli.'; return; }
+  if (!token) { $('hata').textContent = 'Doğrulama tamamlanmadı, kutucuğu bekle.'; return; }
+  $('gir').disabled = true;
+  const { error } = await sb.auth.signInWithPassword({ email: ep, password: sf, options: { captchaToken: token } });
+  $('gir').disabled = false;
+  if (error) {
+    $('hata').textContent = error.message === 'Invalid login credentials' ? 'E-posta veya şifre yanlış.' : error.message;
+    token = null;
+    if (window.turnstile && turnstileId !== null) turnstile.reset(turnstileId);
   }
-  msg("umsg",n+" görsel yüklendi. Adresi kopyalayıp kullan.");
-  draw();
+};
+
+/* ---------- hedef ---------- */
+$('hedef').onchange = () => {
+  const [w, q] = $('hedef').value.split('|');
+  hedefW = +w; hedefQ = +q;
+  $('hedefYazi').textContent = w + 'px / %' + Math.round(q * 100);
+};
+
+/* ---------- yükleme ---------- */
+const damla = $('damla'), sec = $('sec');
+damla.onclick = () => sec.click();
+damla.ondragover = e => { e.preventDefault(); damla.classList.add('ust'); };
+damla.ondragleave = () => damla.classList.remove('ust');
+damla.ondrop = e => {
+  e.preventDefault(); damla.classList.remove('ust');
+  yukle([...e.dataTransfer.files]);
+};
+sec.onchange = () => { yukle([...sec.files]); sec.value = ''; };
+
+async function yukle(dosyalar) {
+  const gecerli = dosyalar.filter(f => /^image\//.test(f.type));
+  if (!gecerli.length) return;
+  const kutu = $('kayitYukle');
+  kutu.innerHTML = '';
+  let bitti = 0, kazanc = 0;
+
+  for (const f of gecerli) {
+    try {
+      const blob = await sikistir(f, hedefW, hedefQ);
+      const ad = `${Date.now()}-${slug(f.name)}.webp`;
+      const { error } = await sb.storage.from(BUCKET).upload(ad, blob, { contentType: 'image/webp', cacheControl: '31536000', upsert: false });
+      if (error) throw error;
+      kazanc += Math.max(0, f.size - blob.size);
+      yaz(kutu, `✓ ${ad} · ${boy(f.size)} → ${boy(blob.size)}`, 'ok');
+      const { data } = sb.storage.from(BUCKET).getPublicUrl(ad);
+      try { await navigator.clipboard.writeText(data.publicUrl); yaz(kutu, '  URL kopyalandı: ' + data.publicUrl); }
+      catch { yaz(kutu, '  URL: ' + data.publicUrl); }
+    } catch (e) {
+      yaz(kutu, `✕ ${f.name} · ${e.message}`, 'err');
+    }
+    bitti++;
+    $('cubukYukle').style.width = (bitti / gecerli.length * 100) + '%';
+    $('sayacYukle').textContent = `${bitti}/${gecerli.length} · ${boy(kazanc)} kazanç`;
+  }
+  listeCek();
 }
 
-const drop=el("drop"), fi=el("file");
-drop.onclick=()=>fi.click();
-drop.ondragover=e=>{e.preventDefault();drop.classList.add("on")};
-drop.ondragleave=()=>drop.classList.remove("on");
-drop.ondrop=e=>{e.preventDefault();drop.classList.remove("on");upload(e.dataTransfer.files)};
-fi.onchange=()=>upload(fi.files);
+/* ---------- liste ---------- */
+async function listAll() {
+  let cikti = [], ofs = 0;
+  while (true) {
+    const { data, error } = await sb.storage.from(BUCKET).list('', { limit: 1000, offset: ofs, sortBy: { column: 'name', order: 'asc' } });
+    if (error) throw error;
+    if (!data.length) break;
+    cikti.push(...data.filter(f => f.id && /\.(jpe?g|png|webp)$/i.test(f.name)));
+    if (data.length < 1000) break;
+    ofs += 1000;
+  }
+  return cikti;
+}
 
-start();
-</script></div></body></html>
+async function listeCek() {
+  if (!oturum) return;
+  $('liste').innerHTML = '<div class="alt" style="padding:10px 0">Yükleniyor…</div>';
+  try {
+    listeVeri = await listAll();
+    ciz();
+  } catch (e) {
+    $('liste').innerHTML = '<div class="alt" style="padding:10px 0">Liste alınamadı: ' + e.message + '</div>';
+  }
+}
+
+function ciz() {
+  const q = $('ara').value.trim().toLowerCase();
+  const veri = q ? listeVeri.filter(f => f.name.toLowerCase().includes(q)) : listeVeri;
+  $('liste').innerHTML = '';
+  const toplam = listeVeri.reduce((a, f) => a + (f.metadata?.size || 0), 0);
+  $('sayacListe').textContent = `${listeVeri.length} dosya · ${boy(toplam)} toplam`;
+  if (!veri.length) { $('liste').innerHTML = '<div class="alt" style="padding:10px 0">Kayıt yok.</div>'; return; }
+
+  const frag = document.createDocumentFragment();
+  veri.forEach(f => {
+    const s = document.createElement('div');
+    s.className = 'satir';
+    const url = sb.storage.from(BUCKET).getPublicUrl(f.name).data.publicUrl;
+    s.innerHTML = `<img loading="lazy" src="${url}" alt=""><span class="ad">${f.name}</span><span class="bo">${boy(f.metadata?.size || 0)}</span>`;
+    const kopya = document.createElement('button');
+    kopya.className = 'ghost mini'; kopya.textContent = 'Kopyala';
+    kopya.onclick = async () => {
+      try { await navigator.clipboard.writeText(url); kopya.textContent = 'Kopyalandı'; }
+      catch { prompt('URL', url); }
+      setTimeout(() => kopya.textContent = 'Kopyala', 1400);
+    };
+    const tek = document.createElement('button');
+    tek.className = 'mini'; tek.textContent = 'Sıkıştır';
+    tek.onclick = () => tekSikistir(f.name, tek);
+    const sil = document.createElement('button');
+    sil.className = 'ghost mini'; sil.textContent = 'Sil';
+    sil.onclick = async () => {
+      if (!confirm(f.name + ' silinsin mi?')) return;
+      const { error } = await sb.storage.from(BUCKET).remove([f.name]);
+      if (!error) { s.remove(); listeVeri = listeVeri.filter(x => x.name !== f.name); ciz(); }
+      else alert(error.message);
+    };
+    s.append(kopya, tek, sil);
+    frag.appendChild(s);
+  });
+  $('liste').appendChild(frag);
+}
+
+$('ara').oninput = ciz;
+$('yenile').onclick = listeCek;
+
+/* ---------- tek dosya sıkıştır ---------- */
+async function tekSikistir(ad, btn) {
+  btn.disabled = true; btn.textContent = '…';
+  try {
+    const { data, error } = await sb.storage.from(BUCKET).download(ad);
+    if (error) throw error;
+    const eski = data.size;
+    const blob = await sikistir(data, hedefW, hedefQ);
+    if (blob.size >= eski) { btn.textContent = 'Gerek yok'; btn.disabled = false; return; }
+    const { error: e2 } = await sb.storage.from(BUCKET).upload(ad, blob, { contentType: 'image/webp', cacheControl: '31536000', upsert: true });
+    if (e2) throw e2;
+    btn.textContent = boy(eski - blob.size) + ' ↓';
+    const f = listeVeri.find(x => x.name === ad);
+    if (f && f.metadata) f.metadata.size = blob.size;
+    ciz();
+  } catch (e) {
+    btn.textContent = 'Hata'; btn.disabled = false; alert(e.message);
+  }
+}
+
+/* ---------- toplu sıkıştır ---------- */
+$('durdur').onclick = () => { durdu = true; };
+
+$('tumu').onclick = async () => {
+  if (!confirm('Bucket\'taki tüm görseller yeniden sıkıştırılacak. Devam?')) return;
+  durdu = false;
+  $('tumu').disabled = true; $('durdur').disabled = false;
+  const kutu = $('kayitToplu');
+  kutu.innerHTML = '';
+  $('cubukToplu').style.width = '0%';
+
+  let isler = [];
+  try {
+    isler = (await listAll()).filter(f => (f.metadata?.size || 0) > 80000);
+  } catch (e) {
+    yaz(kutu, 'Liste alınamadı: ' + e.message, 'err');
+    $('tumu').disabled = false; $('durdur').disabled = true; return;
+  }
+
+  if (!isler.length) { yaz(kutu, 'Sıkıştırılacak dosya yok.', 'ok'); $('tumu').disabled = false; $('durdur').disabled = true; return; }
+
+  let i = 0, bitti = 0, kazanc = 0, atlanan = 0, hata = 0;
+
+  async function isci() {
+    while (i < isler.length && !durdu) {
+      const f = isler[i++];
+      try {
+        const { data, error } = await sb.storage.from(BUCKET).download(f.name);
+        if (error) throw error;
+        const eski = data.size;
+        const blob = await sikistir(data, 1600, 0.72);
+        if (blob.size >= eski * 0.95) { atlanan++; }
+        else {
+          const { error: e2 } = await sb.storage.from(BUCKET).upload(f.name, blob, { contentType: 'image/webp', cacheControl: '31536000', upsert: true });
+          if (e2) throw e2;
+          kazanc += eski - blob.size;
+          yaz(kutu, `✓ ${f.name} · ${boy(eski)} → ${boy(blob.size)}`, 'ok');
+        }
+      } catch (e) {
+        hata++;
+        yaz(kutu, `✕ ${f.name} · ${e.message}`, 'err');
+      }
+      bitti++;
+      $('cubukToplu').style.width = (bitti / isler.length * 100) + '%';
+      $('sayacToplu').textContent = `${bitti}/${isler.length} · ${boy(kazanc)} kazanç · ${atlanan} atlandı · ${hata} hata`;
+    }
+  }
+
+  await Promise.all([isci(), isci()]);
+
+  yaz(kutu, (durdu ? 'Durduruldu. ' : 'Bitti. ') + `Toplam ${boy(kazanc)} kazanç, ${atlanan} zaten küçük, ${hata} hata.`, 'ok');
+  $('tumu').disabled = false; $('durdur').disabled = true;
+  listeCek();
+};
+</script>
+</body>
+</html>
