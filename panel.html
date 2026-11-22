@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Panel · Red Diamond</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+body{margin:0;background:#0a1020;color:#e9eef6;font:15px/1.6 system-ui,sans-serif;padding:0 0 40px}
+.wrap{max-width:860px;margin:0 auto;padding:18px}
+.bx{background:#111823;border:1px solid rgba(216,184,120,.18);border-radius:12px;padding:16px;margin-bottom:16px}
+h1{font-size:20px;margin:0 0 4px}
+h2{font-size:16px;margin:0 0 10px}
+p{color:#93a0b4;margin:0 0 12px;font-size:14px}
+input{width:100%;background:#0d1526;border:1px solid rgba(216,184,120,.18);color:#e9eef6;border-radius:9px;padding:11px;font:inherit;margin-bottom:10px}
+button{background:linear-gradient(#f0d9ae,#d8b878);color:#141008;border:0;border-radius:9px;padding:11px 18px;font-weight:700;font-size:14px;cursor:pointer}
+button.o{background:#111823;border:1px solid rgba(216,184,120,.18);color:#f0d9ae}
+button:disabled{opacity:.5;cursor:default}
+.hide{display:none}
+#gate{max-width:330px;margin:50px auto}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.item{display:flex;gap:10px;align-items:center;border-bottom:1px solid rgba(216,184,120,.14);padding:10px 0;font-size:13px}
+.item img{width:70px;height:52px;object-fit:cover;border-radius:7px;flex:none;background:#0d1526}
+.item code{flex:1;word-break:break-all;color:#93a0b4;font-size:11.5px}
+.msg{font-size:13px;color:#f0d9ae;min-height:18px}
+.err{color:#e57373}
+#drop{border:2px dashed rgba(216,184,120,.28);border-radius:12px;padding:24px;text-align:center;color:#93a0b4;margin-bottom:12px}
+#drop.on{border-color:#d8b878;color:#f0d9ae}
+</style></head><body><div class="wrap">
+
+<div id="gate" class="bx">
+  <h1>Panel girişi</h1>
+  <p>Red Diamond · Skopje</p>
+  <input id="em" type="email" placeholder="E-posta" autocomplete="username">
+  <input id="pw" type="password" placeholder="Şifre" autocomplete="current-password">
+  <button id="login" style="width:100%">Giriş</button>
+  <p class="msg err" id="gmsg"></p>
+</div>
+
+<div id="app" class="hide">
+  <div class="row">
+    <h1>Görseller</h1>
+    <button class="o" id="out">Çıkış</button>
+  </div>
+
+  <div class="bx">
+    <h2>Yükle</h2>
+    <p>Görsel WebP'ye çevrilip en fazla 1600px genişliğe indirilir, sonra yüklenir. Adresi kopyalayıp sayfada kullan.</p>
+    <div id="drop">Dosyaları buraya bırak veya tıkla</div>
+    <input id="file" type="file" accept="image/*" multiple hidden>
+    <p class="msg" id="umsg"></p>
+  </div>
+
+  <div class="bx">
+    <h2>Yüklenenler</h2>
+    <div id="list"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SB="https://riwvmnivrjqotiexlegg.supabase.co";
+const KEY="sb_publishable_KsNbUatU2XCyVN03iVrBnQ_uD57Rham";
+const B="img", MAXW=1600, Q=0.72;
+const db=supabase.createClient(SB,KEY);
+const el=i=>document.getElementById(i);
+const msg=(id,t,err)=>{const e=el(id);e.textContent=t;e.className="msg"+(err?" err":"")};
+
+async function shrink(file){
+  const bmp=await createImageBitmap(file);
+  const s=Math.min(1,MAXW/bmp.width);
+  const c=document.createElement("canvas");
+  c.width=Math.max(1,Math.round(bmp.width*s));
+  c.height=Math.max(1,Math.round(bmp.height*s));
+  c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
+  if(bmp.close)bmp.close();
+  return await new Promise(r=>c.toBlob(r,"image/webp",Q));
+}
+
+el("login").onclick=async()=>{
+  msg("gmsg","");
+  const {error}=await db.auth.signInWithPassword({email:el("em").value,password:el("pw").value});
+  if(error)return msg("gmsg",error.message,true);
+  start();
+};
+el("out").onclick=async()=>{await db.auth.signOut();location.reload()};
+
+async function start(){
+  const {data:{session}}=await db.auth.getSession();
+  if(!session)return;
+  el("gate").classList.add("hide");
+  el("app").classList.remove("hide");
+  draw();
+}
+
+async function draw(){
+  const {data,error}=await db.storage.from(B).list("",{limit:200,sortBy:{column:"created_at",order:"desc"}});
+  if(error)return el("list").innerHTML='<p class="err">'+error.message+'</p>';
+  const files=(data||[]).filter(f=>f.name&&!f.name.endsWith("/"));
+  el("list").innerHTML=files.map(f=>{
+    const u=db.storage.from(B).getPublicUrl(f.name).data.publicUrl;
+    return '<div class="item"><img src="'+u+'" alt="" loading="lazy"><code>'+f.name+'</code>'+
+      '<button class="o" data-c="'+u+'">kopyala</button><button class="o" data-d="'+f.name+'">sil</button></div>';
+  }).join("")||'<p>Henüz görsel yok.</p>';
+  el("list").querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{
+    navigator.clipboard.writeText(b.dataset.c);
+    msg("umsg","Adres kopyalandı");
+  });
+  el("list").querySelectorAll("[data-d]").forEach(b=>b.onclick=async()=>{
+    if(!confirm(b.dataset.d+" silinsin mi?"))return;
+    await db.storage.from(B).remove([b.dataset.d]);draw();
+  });
+}
+
+async function upload(files){
+  const arr=[...files].filter(f=>f.type.startsWith("image/"));
+  if(!arr.length)return;
+  let n=0;
+  for(const f of arr){
+    msg("umsg","Yükleniyor… ("+(n+1)+"/"+arr.length+")");
+    try{
+      const blob=await shrink(f);
+      const name=Date.now()+"-"+Math.random().toString(36).slice(2,7)+".webp";
+      const {error}=await db.storage.from(B).upload(name,blob,{contentType:"image/webp",cacheControl:"31536000"});
+      if(error)throw error;
+      n++;
+    }catch(e){msg("umsg","HATA: "+e.message,true)}
+  }
+  msg("umsg",n+" görsel yüklendi. Adresi kopyalayıp kullan.");
+  draw();
+}
+
+const drop=el("drop"), fi=el("file");
+drop.onclick=()=>fi.click();
+drop.ondragover=e=>{e.preventDefault();drop.classList.add("on")};
+drop.ondragleave=()=>drop.classList.remove("on");
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove("on");upload(e.dataTransfer.files)};
+fi.onchange=()=>upload(fi.files);
+
+start();
+</script></div></body></html>
