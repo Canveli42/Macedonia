@@ -39,13 +39,15 @@ button.mini{padding:6px 10px;font-size:12px;font-weight:600}
 .cubuk{height:9px;background:#101010;border:1px solid var(--y);border-radius:99px;overflow:hidden;margin:12px 0}
 .cubuk i{display:block;height:100%;width:0;background:var(--k);transition:width .2s}
 #sayac{font-size:13px;color:var(--s)}
-#kayit{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;background:#0a0a0a;border:1px solid var(--y);border-radius:9px;padding:10px;height:150px;overflow:auto;white-space:pre-wrap;color:#b6b6b6}
-#kayit .ok{color:#63d18a}#kayit .err{color:#ff8080}
+#kayit,#kayitToplu,#kayitYukle{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;background:#0a0a0a;border:1px solid var(--y);border-radius:9px;padding:10px;height:150px;overflow:auto;white-space:pre-wrap;color:#b6b6b6}
+#kayitToplu .ok,#kayitYukle .ok{color:#63d18a}
+#kayitToplu .err,#kayitYukle .err{color:#ff8080}
 .liste{margin-top:14px;border-top:1px solid var(--y)}
 .satir{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid #202020;font-size:13px}
 .satir img{width:38px;height:38px;object-fit:cover;border-radius:7px;background:#000;flex:none}
 .satir .ad{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:rtl;text-align:left}
 .satir .bo{color:var(--s);flex:none;font-variant-numeric:tabular-nums}
+#tani{font-size:12px;color:var(--s);margin-top:10px;font-family:ui-monospace,monospace}
 @media(max-width:560px){.ikili{grid-template-columns:1fr}}
 </style>
 </head>
@@ -88,7 +90,7 @@ button.mini{padding:6px 10px;font-size:12px;font-weight:600}
 
     <div class="kart">
       <h2>Tüm görselleri sıkıştır</h2>
-      <p class="alt">Bucket'taki bütün görselleri <b>1600px / %72</b> ile yeniden yazar. Dosya yolu değişmediği için sitedeki bağlantılar bozulmaz. Zaten küçük olanlar atlanır.</p>
+      <p class="alt">Bucket'taki bütün görselleri (alt klasörler dahil) <b>1600px / %72</b> ile yeniden yazar. Dosya yolu değişmediği için sitedeki bağlantılar bozulmaz. Zaten küçük olanlar atlanır.</p>
       <div class="ikili">
         <button id="tumu">Tüm görselleri sıkıştır</button>
         <button id="durdur" class="ghost" disabled>Durdur</button>
@@ -106,6 +108,7 @@ button.mini{padding:6px 10px;font-size:12px;font-weight:600}
       <div class="alan" style="margin:12px 0 0"><input id="ara" placeholder="Dosya adı ara…"></div>
       <div id="liste" class="liste"></div>
       <div id="sayacListe" class="alt" style="margin-top:10px"></div>
+      <div id="tani"></div>
     </div>
 
   </section>
@@ -167,7 +170,6 @@ function cfKur() {
     callback: t => { token = t; }
   });
 }
-
 const cfBekle = setInterval(() => {
   if (window.turnstile) { clearInterval(cfBekle); cfKur(); }
 }, 250);
@@ -247,14 +249,24 @@ async function yukle(dosyalar) {
   listeCek();
 }
 
-/* ---------- liste ---------- */
-async function listAll() {
+/* ---------- liste (özyinelemeli) ---------- */
+async function listAll(onek = '') {
   let cikti = [], ofs = 0;
   while (true) {
-    const { data, error } = await sb.storage.from(BUCKET).list('', { limit: 1000, offset: ofs, sortBy: { column: 'name', order: 'asc' } });
+    const { data, error } = await sb.storage.from(BUCKET).list(onek, {
+      limit: 1000, offset: ofs, sortBy: { column: 'name', order: 'asc' }
+    });
     if (error) throw error;
     if (!data.length) break;
-    cikti.push(...data.filter(f => f.id && /\.(jpe?g|png|webp)$/i.test(f.name)));
+    for (const f of data) {
+      if (f.name === '.emptyFolderPlaceholder') continue;
+      const yol = onek ? onek + '/' + f.name : f.name;
+      if (f.id === null || f.id === undefined) {
+        cikti.push(...await listAll(yol));
+      } else if (/\.(jpe?g|png|webp)$/i.test(f.name)) {
+        cikti.push({ ad: f.name, yol, boyut: f.metadata?.size || 0 });
+      }
+    }
     if (data.length < 1000) break;
     ofs += 1000;
   }
@@ -264,28 +276,39 @@ async function listAll() {
 async function listeCek() {
   if (!oturum) return;
   $('liste').innerHTML = '<div class="alt" style="padding:10px 0">Yükleniyor…</div>';
+  $('tani').textContent = '';
   try {
+    const kok = await sb.storage.from(BUCKET).list('', { limit: 1000 });
+    if (kok.error) throw kok.error;
+    const kokDosya = kok.data.filter(f => f.id).length;
+    const kokKlasor = kok.data.filter(f => !f.id && f.name !== '.emptyFolderPlaceholder').length;
     listeVeri = await listAll();
+    $('tani').textContent = `bucket: ${BUCKET} · kök kayıt: ${kok.data.length} (${kokDosya} dosya, ${kokKlasor} klasör) · bulunan görsel: ${listeVeri.length}`;
     ciz();
   } catch (e) {
     $('liste').innerHTML = '<div class="alt" style="padding:10px 0">Liste alınamadı: ' + e.message + '</div>';
+    $('tani').textContent = 'bucket: ' + BUCKET + ' · hata: ' + e.message;
   }
 }
 
 function ciz() {
   const q = $('ara').value.trim().toLowerCase();
-  const veri = q ? listeVeri.filter(f => f.name.toLowerCase().includes(q)) : listeVeri;
+  const veri = q ? listeVeri.filter(f => f.yol.toLowerCase().includes(q)) : listeVeri;
   $('liste').innerHTML = '';
-  const toplam = listeVeri.reduce((a, f) => a + (f.metadata?.size || 0), 0);
+  const toplam = listeVeri.reduce((a, f) => a + f.boyut, 0);
   $('sayacListe').textContent = `${listeVeri.length} dosya · ${boy(toplam)} toplam`;
-  if (!veri.length) { $('liste').innerHTML = '<div class="alt" style="padding:10px 0">Kayıt yok.</div>'; return; }
+  if (!veri.length) {
+    $('liste').innerHTML = '<div class="alt" style="padding:10px 0">' +
+      (listeVeri.length ? 'Aramaya uyan yok.' : 'Bucket boş görünüyor. Yukarıdan yükleme yap veya klasörlerin oluştuğunu kontrol et.') + '</div>';
+    return;
+  }
 
   const frag = document.createDocumentFragment();
   veri.forEach(f => {
     const s = document.createElement('div');
     s.className = 'satir';
-    const url = sb.storage.from(BUCKET).getPublicUrl(f.name).data.publicUrl;
-    s.innerHTML = `<img loading="lazy" src="${url}" alt=""><span class="ad">${f.name}</span><span class="bo">${boy(f.metadata?.size || 0)}</span>`;
+    const url = sb.storage.from(BUCKET).getPublicUrl(f.yol).data.publicUrl;
+    s.innerHTML = `<img loading="lazy" src="${url}" alt=""><span class="ad">${f.yol}</span><span class="bo">${boy(f.boyut)}</span>`;
     const kopya = document.createElement('button');
     kopya.className = 'ghost mini'; kopya.textContent = 'Kopyala';
     kopya.onclick = async () => {
@@ -295,13 +318,13 @@ function ciz() {
     };
     const tek = document.createElement('button');
     tek.className = 'mini'; tek.textContent = 'Sıkıştır';
-    tek.onclick = () => tekSikistir(f.name, tek);
+    tek.onclick = () => tekSikistir(f, tek);
     const sil = document.createElement('button');
     sil.className = 'ghost mini'; sil.textContent = 'Sil';
     sil.onclick = async () => {
-      if (!confirm(f.name + ' silinsin mi?')) return;
-      const { error } = await sb.storage.from(BUCKET).remove([f.name]);
-      if (!error) { s.remove(); listeVeri = listeVeri.filter(x => x.name !== f.name); ciz(); }
+      if (!confirm(f.yol + ' silinsin mi?')) return;
+      const { error } = await sb.storage.from(BUCKET).remove([f.yol]);
+      if (!error) { listeVeri = listeVeri.filter(x => x.yol !== f.yol); ciz(); }
       else alert(error.message);
     };
     s.append(kopya, tek, sil);
@@ -314,19 +337,18 @@ $('ara').oninput = ciz;
 $('yenile').onclick = listeCek;
 
 /* ---------- tek dosya sıkıştır ---------- */
-async function tekSikistir(ad, btn) {
+async function tekSikistir(f, btn) {
   btn.disabled = true; btn.textContent = '…';
   try {
-    const { data, error } = await sb.storage.from(BUCKET).download(ad);
+    const { data, error } = await sb.storage.from(BUCKET).download(f.yol);
     if (error) throw error;
     const eski = data.size;
     const blob = await sikistir(data, hedefW, hedefQ);
     if (blob.size >= eski) { btn.textContent = 'Gerek yok'; btn.disabled = false; return; }
-    const { error: e2 } = await sb.storage.from(BUCKET).upload(ad, blob, { contentType: 'image/webp', cacheControl: '31536000', upsert: true });
+    const { error: e2 } = await sb.storage.from(BUCKET).upload(f.yol, blob, { contentType: 'image/webp', cacheControl: '31536000', upsert: true });
     if (e2) throw e2;
     btn.textContent = boy(eski - blob.size) + ' ↓';
-    const f = listeVeri.find(x => x.name === ad);
-    if (f && f.metadata) f.metadata.size = blob.size;
+    f.boyut = blob.size;
     ciz();
   } catch (e) {
     btn.textContent = 'Hata'; btn.disabled = false; alert(e.message);
@@ -346,13 +368,16 @@ $('tumu').onclick = async () => {
 
   let isler = [];
   try {
-    isler = (await listAll()).filter(f => (f.metadata?.size || 0) > 80000);
+    isler = (await listAll()).filter(f => f.boyut > 80000);
   } catch (e) {
     yaz(kutu, 'Liste alınamadı: ' + e.message, 'err');
     $('tumu').disabled = false; $('durdur').disabled = true; return;
   }
 
-  if (!isler.length) { yaz(kutu, 'Sıkıştırılacak dosya yok.', 'ok'); $('tumu').disabled = false; $('durdur').disabled = true; return; }
+  if (!isler.length) {
+    yaz(kutu, 'Sıkıştırılacak dosya yok (ya bucket boş ya hepsi 80 KB altı).', 'ok');
+    $('tumu').disabled = false; $('durdur').disabled = true; return;
+  }
 
   let i = 0, bitti = 0, kazanc = 0, atlanan = 0, hata = 0;
 
@@ -360,20 +385,20 @@ $('tumu').onclick = async () => {
     while (i < isler.length && !durdu) {
       const f = isler[i++];
       try {
-        const { data, error } = await sb.storage.from(BUCKET).download(f.name);
+        const { data, error } = await sb.storage.from(BUCKET).download(f.yol);
         if (error) throw error;
         const eski = data.size;
         const blob = await sikistir(data, 1600, 0.72);
         if (blob.size >= eski * 0.95) { atlanan++; }
         else {
-          const { error: e2 } = await sb.storage.from(BUCKET).upload(f.name, blob, { contentType: 'image/webp', cacheControl: '31536000', upsert: true });
+          const { error: e2 } = await sb.storage.from(BUCKET).upload(f.yol, blob, { contentType: 'image/webp', cacheControl: '31536000', upsert: true });
           if (e2) throw e2;
           kazanc += eski - blob.size;
-          yaz(kutu, `✓ ${f.name} · ${boy(eski)} → ${boy(blob.size)}`, 'ok');
+          yaz(kutu, `✓ ${f.yol} · ${boy(eski)} → ${boy(blob.size)}`, 'ok');
         }
       } catch (e) {
         hata++;
-        yaz(kutu, `✕ ${f.name} · ${e.message}`, 'err');
+        yaz(kutu, `✕ ${f.yol} · ${e.message}`, 'err');
       }
       bitti++;
       $('cubukToplu').style.width = (bitti / isler.length * 100) + '%';
