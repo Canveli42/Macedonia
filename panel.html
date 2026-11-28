@@ -89,10 +89,10 @@ button.mini{padding:6px 10px;font-size:12px;font-weight:600}
     </div>
 
     <div class="kart">
-      <h2>Tüm görselleri sıkıştır</h2>
-      <p class="alt">Bucket'taki bütün görselleri (alt klasörler dahil) <b>1600px / %72</b> ile yeniden yazar. Dosya yolu değişmediği için sitedeki bağlantılar bozulmaz. Zaten küçük olanlar atlanır.</p>
+      <h2>Mevcut görsellerin korunması</h2>
+      <p class="alt">Orijinal görselleri korumak için toplu üzerine yazma kapalıdır. Yeni yüklemeler seçilen boyutta sıkıştırılmaya devam eder.</p>
       <div class="ikili">
-        <button id="tumu">Tüm görselleri sıkıştır</button>
+        <button id="tumu" disabled>Toplu üzerine yazma kapalı</button>
         <button id="durdur" class="ghost" disabled>Durdur</button>
       </div>
       <div class="cubuk"><i id="cubukToplu"></i></div>
@@ -123,7 +123,8 @@ const KEY = 'sb_publishable_KsNbUatU2XCyVN03iVrBnQ_uD57Rham';
 const BUCKET = 'img';
 const SITEKEY = '0x4AAAAAAGJrKVfzeFsacVeT';
 
-const sb = createClient(URL, KEY);
+try { localStorage.removeItem("sb-riwvmnivrjqotiexlegg-auth-token"); } catch (_) {}
+const sb = createClient(URL, KEY, { auth: { storage: window.sessionStorage, persistSession: true } });
 const $ = id => document.getElementById(id);
 
 let turnstileId = null, token = null, oturum = false, durdu = false;
@@ -167,7 +168,9 @@ function cfKur() {
   turnstileId = turnstile.render('#cf', {
     sitekey: SITEKEY,
     theme: 'dark',
-    callback: t => { token = t; }
+    callback: t => { token = t; },
+    "expired-callback": () => { token = null; },
+    "error-callback": () => { token = null; }
   });
 }
 const cfBekle = setInterval(() => {
@@ -286,7 +289,7 @@ async function listeCek() {
     $('tani').textContent = `bucket: ${BUCKET} · kök kayıt: ${kok.data.length} (${kokDosya} dosya, ${kokKlasor} klasör) · bulunan görsel: ${listeVeri.length}`;
     ciz();
   } catch (e) {
-    $('liste').innerHTML = '<div class="alt" style="padding:10px 0">Liste alınamadı: ' + e.message + '</div>';
+    const hata = document.createElement('div'); hata.className = 'alt'; hata.textContent = 'Liste alınamadı: ' + e.message; $('liste').replaceChildren(hata);
     $('tani').textContent = 'bucket: ' + BUCKET + ' · hata: ' + e.message;
   }
 }
@@ -308,7 +311,10 @@ function ciz() {
     const s = document.createElement('div');
     s.className = 'satir';
     const url = sb.storage.from(BUCKET).getPublicUrl(f.yol).data.publicUrl;
-    s.innerHTML = `<img loading="lazy" src="${url}" alt=""><span class="ad">${f.yol}</span><span class="bo">${boy(f.boyut)}</span>`;
+    const img = document.createElement("img"); img.loading = "lazy"; img.src = url; img.alt = "";
+    const ad = document.createElement("span"); ad.className = "ad"; ad.textContent = f.yol;
+    const bo = document.createElement("span"); bo.className = "bo"; bo.textContent = boy(f.boyut);
+    s.append(img, ad, bo);
     const kopya = document.createElement('button');
     kopya.className = 'ghost mini'; kopya.textContent = 'Kopyala';
     kopya.onclick = async () => {
@@ -316,18 +322,9 @@ function ciz() {
       catch { prompt('URL', url); }
       setTimeout(() => kopya.textContent = 'Kopyala', 1400);
     };
-    const tek = document.createElement('button');
-    tek.className = 'mini'; tek.textContent = 'Sıkıştır';
-    tek.onclick = () => tekSikistir(f, tek);
-    const sil = document.createElement('button');
-    sil.className = 'ghost mini'; sil.textContent = 'Sil';
-    sil.onclick = async () => {
-      if (!confirm(f.yol + ' silinsin mi?')) return;
-      const { error } = await sb.storage.from(BUCKET).remove([f.yol]);
-      if (!error) { listeVeri = listeVeri.filter(x => x.yol !== f.yol); ciz(); }
-      else alert(error.message);
-    };
-    s.append(kopya, tek, sil);
+    const koru = document.createElement('span');
+    koru.className = 'alt'; koru.textContent = 'Korunuyor';
+    s.append(kopya, koru);
     frag.appendChild(s);
   });
   $('liste').appendChild(frag);
@@ -336,82 +333,7 @@ function ciz() {
 $('ara').oninput = ciz;
 $('yenile').onclick = listeCek;
 
-/* ---------- tek dosya sıkıştır ---------- */
-async function tekSikistir(f, btn) {
-  btn.disabled = true; btn.textContent = '…';
-  try {
-    const { data, error } = await sb.storage.from(BUCKET).download(f.yol);
-    if (error) throw error;
-    const eski = data.size;
-    const blob = await sikistir(data, hedefW, hedefQ);
-    if (blob.size >= eski) { btn.textContent = 'Gerek yok'; btn.disabled = false; return; }
-    const { error: e2 } = await sb.storage.from(BUCKET).upload(f.yol, blob, { contentType: 'image/webp', cacheControl: '31536000', upsert: true });
-    if (e2) throw e2;
-    btn.textContent = boy(eski - blob.size) + ' ↓';
-    f.boyut = blob.size;
-    ciz();
-  } catch (e) {
-    btn.textContent = 'Hata'; btn.disabled = false; alert(e.message);
-  }
-}
-
-/* ---------- toplu sıkıştır ---------- */
-$('durdur').onclick = () => { durdu = true; };
-
-$('tumu').onclick = async () => {
-  if (!confirm('Bucket\'taki tüm görseller yeniden sıkıştırılacak. Devam?')) return;
-  durdu = false;
-  $('tumu').disabled = true; $('durdur').disabled = false;
-  const kutu = $('kayitToplu');
-  kutu.innerHTML = '';
-  $('cubukToplu').style.width = '0%';
-
-  let isler = [];
-  try {
-    isler = (await listAll()).filter(f => f.boyut > 80000);
-  } catch (e) {
-    yaz(kutu, 'Liste alınamadı: ' + e.message, 'err');
-    $('tumu').disabled = false; $('durdur').disabled = true; return;
-  }
-
-  if (!isler.length) {
-    yaz(kutu, 'Sıkıştırılacak dosya yok (ya bucket boş ya hepsi 80 KB altı).', 'ok');
-    $('tumu').disabled = false; $('durdur').disabled = true; return;
-  }
-
-  let i = 0, bitti = 0, kazanc = 0, atlanan = 0, hata = 0;
-
-  async function isci() {
-    while (i < isler.length && !durdu) {
-      const f = isler[i++];
-      try {
-        const { data, error } = await sb.storage.from(BUCKET).download(f.yol);
-        if (error) throw error;
-        const eski = data.size;
-        const blob = await sikistir(data, 1600, 0.72);
-        if (blob.size >= eski * 0.95) { atlanan++; }
-        else {
-          const { error: e2 } = await sb.storage.from(BUCKET).upload(f.yol, blob, { contentType: 'image/webp', cacheControl: '31536000', upsert: true });
-          if (e2) throw e2;
-          kazanc += eski - blob.size;
-          yaz(kutu, `✓ ${f.yol} · ${boy(eski)} → ${boy(blob.size)}`, 'ok');
-        }
-      } catch (e) {
-        hata++;
-        yaz(kutu, `✕ ${f.yol} · ${e.message}`, 'err');
-      }
-      bitti++;
-      $('cubukToplu').style.width = (bitti / isler.length * 100) + '%';
-      $('sayacToplu').textContent = `${bitti}/${isler.length} · ${boy(kazanc)} kazanç · ${atlanan} atlandı · ${hata} hata`;
-    }
-  }
-
-  await Promise.all([isci(), isci()]);
-
-  yaz(kutu, (durdu ? 'Durduruldu. ' : 'Bitti. ') + `Toplam ${boy(kazanc)} kazanç, ${atlanan} zaten küçük, ${hata} hata.`, 'ok');
-  $('tumu').disabled = false; $('durdur').disabled = true;
-  listeCek();
-};
+/* Mevcut dosyaları silme ve üzerine yazma, referans ve yedek doğrulamasına kadar kapalı. */
 </script>
 </body>
 </html>
