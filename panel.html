@@ -49,6 +49,45 @@ button.mini{padding:6px 10px;font-size:12px;font-weight:600}
 .satir .bo{color:var(--s);flex:none;font-variant-numeric:tabular-nums}
 #tani{font-size:12px;color:var(--s);margin-top:10px;font-family:ui-monospace,monospace}
 @media(max-width:560px){.ikili{grid-template-columns:1fr}}
+
+/* --- sekmeler --- */
+.tabs{display:flex;gap:6px;flex-wrap:wrap;position:sticky;top:0;z-index:40;background:rgba(13,13,13,.94);backdrop-filter:blur(10px);padding:8px;margin-bottom:16px;border:1px solid var(--y);border-radius:12px}
+.tab{background:transparent;border:1px solid transparent;color:#a8a8b8;padding:8px 14px;border-radius:8px;font-size:13.5px;font-weight:600}
+.tab:hover{color:var(--t);background:#1b1b1b}
+.tab.on{background:var(--k);color:#fff}
+.gorunum.hide{display:none}
+
+/* --- trafik --- */
+.bas{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.filtre{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.filtre select,.filtre input{width:auto;min-width:140px}
+.kanca{display:flex;align-items:center;gap:9px;margin:0 0 12px;font-size:13px;color:var(--s);text-transform:none;letter-spacing:0;font-weight:400}
+.kanca input{width:16px;height:16px;flex:none;accent-color:var(--k)}
+.rozet{font-size:11.5px;padding:4px 10px;border-radius:99px;border:1px solid var(--y);color:var(--s);background:#0a0a0a;font-variant-numeric:tabular-nums}
+.uyari{padding:12px 14px;background:#141014;border:1px solid var(--y);border-left:3px solid var(--k);border-radius:10px;margin:12px 0;color:var(--s);font-size:12.5px;line-height:1.6}
+.kartlar{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:12px 0}
+.kart-k{background:#0a0a0a;border:1px solid var(--y);border-radius:11px;padding:13px}
+.kart-k span{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--s);display:block}
+.kart-k b{font-size:23px;font-variant-numeric:tabular-nums;display:block;margin-top:4px}
+.kart-k small{display:block;color:var(--s);font-size:11px;margin-top:5px;line-height:1.45}
+.kutu{background:#0a0a0a;border:1px solid var(--y);border-radius:11px;padding:13px;min-width:0}
+.kutu h3{margin:0 0 10px;font-size:13.5px;text-transform:none;letter-spacing:0;color:var(--t)}
+.izgara{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.kaydir{overflow:auto;margin-top:10px}
+.trafik-tab{border-collapse:collapse;width:100%;min-width:600px;font-size:12.5px;white-space:nowrap}
+.trafik-tab th,.trafik-tab td{text-align:right;padding:8px 10px;border-bottom:1px solid var(--y);font-variant-numeric:tabular-nums}
+.trafik-tab th:first-child,.trafik-tab td:first-child{text-align:left}
+.trafik-tab th{color:var(--s);font-weight:600}
+.trafik-tab td:first-child button{background:transparent;padding:0;color:var(--k);font-size:12.5px;font-weight:600}
+.sira{margin-bottom:9px}
+.sira-bas{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px}
+.sira-bas span{min-width:0;overflow-wrap:anywhere}
+.sira-bas b{flex:none;font-variant-numeric:tabular-nums}
+.cubuk2{height:6px;background:#161616;border-radius:99px;overflow:hidden;margin-top:5px}
+.cubuk2 i{display:block;height:100%;background:var(--k)}
+.arac{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+#tMsg.err{color:#ff8080}
+@media(max-width:680px){.izgara{grid-template-columns:1fr}.filtre select,.filtre input{flex:1}}
 </style>
 </head>
 <body>
@@ -70,45 +109,103 @@ button.mini{padding:6px 10px;font-size:12px;font-weight:600}
 
   <section id="panel" hidden>
 
-    <div class="kart">
-      <h2>Görsel yükle</h2>
-      <p class="alt">Sürükle bırak veya tıkla. Dosyalar tarayıcıda <b id="hedefYazi">1600px / %72</b> hedefine göre küçültülüp webp olarak yüklenir.</p>
-      <div class="alan">
-        <label for="hedef">Hedef</label>
-        <select id="hedef">
-          <option value="1600|0.72" selected>Hero — 1600px / %72</option>
-          <option value="1400|0.72">Bölge — 1400px / %72</option>
-          <option value="1200|0.72">Kapak — 1200px / %72</option>
-        </select>
-      </div>
-      <div id="damla">Dosyaları buraya bırak<br><b>veya seçmek için tıkla</b></div>
-      <input id="sec" type="file" accept="image/*" multiple hidden>
-      <div class="cubuk"><i id="cubukYukle"></i></div>
-      <div id="sayacYukle" class="alt" style="margin:0"></div>
-      <div id="kayitYukle"></div>
+    <div class="tabs">
+      <button class="tab on" data-v="vYukle">Görsel yükle</button>
+      <button class="tab" data-v="vKoru">Koruma</button>
+      <button class="tab" data-v="vListe">Dosyalar</button>
+      <button class="tab" data-v="vTrafik">Trafik</button>
     </div>
 
-    <div class="kart">
-      <h2>Mevcut görsellerin korunması</h2>
-      <p class="alt">Orijinal görselleri korumak için toplu üzerine yazma kapalıdır. Yeni yüklemeler seçilen boyutta sıkıştırılmaya devam eder.</p>
-      <div class="ikili">
-        <button id="tumu" disabled>Toplu üzerine yazma kapalı</button>
-        <button id="durdur" class="ghost" disabled>Durdur</button>
+    <div class="gorunum" id="vYukle">
+      <div class="kart">
+        <h2>Görsel yükle</h2>
+        <p class="alt">Sürükle bırak veya tıkla. Dosyalar tarayıcıda <b id="hedefYazi">1600px / %72</b> hedefine göre küçültülüp webp olarak yüklenir.</p>
+        <div class="alan">
+          <label for="hedef">Hedef</label>
+          <select id="hedef">
+            <option value="1600|0.72" selected>Hero — 1600px / %72</option>
+            <option value="1400|0.72">Bölge — 1400px / %72</option>
+            <option value="1200|0.72">Kapak — 1200px / %72</option>
+          </select>
+        </div>
+        <div id="damla">Dosyaları buraya bırak<br><b>veya seçmek için tıkla</b></div>
+        <input id="sec" type="file" accept="image/*" multiple hidden>
+        <div class="cubuk"><i id="cubukYukle"></i></div>
+        <div id="sayacYukle" class="alt" style="margin:0"></div>
+        <div id="kayitYukle"></div>
       </div>
-      <div class="cubuk"><i id="cubukToplu"></i></div>
-      <div id="sayacToplu" class="alt" style="margin:0"></div>
-      <div id="kayitToplu"></div>
     </div>
 
-    <div class="kart">
-      <div style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap">
-        <h2 style="margin:0">Dosyalar</h2>
-        <button id="yenile" class="ghost mini">Yenile</button>
+    <div class="gorunum hide" id="vKoru">
+      <div class="kart">
+        <h2>Mevcut görsellerin korunması</h2>
+        <p class="alt">Orijinal görselleri korumak için toplu üzerine yazma kapalıdır. Yeni yüklemeler seçilen boyutta sıkıştırılmaya devam eder.</p>
+        <div class="ikili">
+          <button id="tumu" disabled>Toplu üzerine yazma kapalı</button>
+          <button id="durdur" class="ghost" disabled>Durdur</button>
+        </div>
+        <div class="cubuk"><i id="cubukToplu"></i></div>
+        <div id="sayacToplu" class="alt" style="margin:0"></div>
+        <div id="kayitToplu"></div>
       </div>
-      <div class="alan" style="margin:12px 0 0"><input id="ara" placeholder="Dosya adı ara…"></div>
-      <div id="liste" class="liste"></div>
-      <div id="sayacListe" class="alt" style="margin-top:10px"></div>
-      <div id="tani"></div>
+    </div>
+
+    <div class="gorunum hide" id="vListe">
+      <div class="kart">
+        <div style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap">
+          <h2 style="margin:0">Dosyalar</h2>
+          <button id="yenile" class="ghost mini">Yenile</button>
+        </div>
+        <div class="alan" style="margin:12px 0 0"><input id="ara" placeholder="Dosya adı ara…"></div>
+        <div id="liste" class="liste"></div>
+        <div id="sayacListe" class="alt" style="margin-top:10px"></div>
+        <div id="tani"></div>
+      </div>
+    </div>
+
+    <div class="gorunum hide" id="vTrafik">
+      <div class="kart">
+        <div class="bas">
+          <div>
+            <h2 style="margin:0">Trafik</h2>
+            <p class="alt" style="margin:4px 0 0">Çerezsiz, toplu olay sayımları · son 30 gün</p>
+          </div>
+          <button id="tYenile" class="ghost mini">Yenile</button>
+        </div>
+        <div class="filtre">
+          <select id="tAralik" aria-label="Tarih aralığı">
+            <option value="today" selected>Bugün</option>
+            <option value="yesterday">Dün</option>
+            <option value="day2">Evvelsi gün</option>
+            <option value="7">Son 7 gün</option>
+            <option value="30">Son 30 gün</option>
+            <option value="custom">Belirli gün</option>
+          </select>
+          <input type="date" id="tGun" aria-label="Tarih seç" hidden>
+          <span class="rozet" id="tDonem"></span>
+        </div>
+        <label class="kanca"><input type="checkbox" id="tPanel" checked> Panel ziyaretlerini gizle</label>
+        <p class="alt" id="tDurum" role="status" aria-live="polite"></p>
+        <div class="kartlar" id="tKartlar"></div>
+        <div class="uyari"><strong>Ölçümleri doğru okuyun:</strong> arama sayısı, arama motoru yönlendirmesiyle ilişkilendirilmiş <em>sayfa görüntülemeleridir</em>; tekil kişi değildir. Aynı ziyaretçi birden fazla görüntüleme üretir. Bilinen botlar filtrelenir ama tamamı ayrılamaz. Günler UTC'ye göredir (Türkiye saati 03.00'te gün döner).</div>
+        <div class="kutu">
+          <h3>Günlük performans</h3>
+          <p class="alt" style="margin:0">Bir güne tıklayarak o günün ayrıntısını aç.</p>
+          <div class="kaydir" id="tGunler"></div>
+        </div>
+        <div class="izgara">
+          <section class="kutu"><h3>Kanallar</h3><div id="tKanallar"></div></section>
+          <section class="kutu"><h3>Kaynaklar</h3><div id="tKaynak"></div></section>
+          <section class="kutu"><h3>En çok görüntülenen sayfalar</h3><div id="tSayfa"></div></section>
+          <section class="kutu"><h3>Tıklamalar</h3><div id="tTik"></div></section>
+          <section class="kutu"><h3>Kaydırma derinliği</h3><div id="tKaydirma"></div><p class="alt" style="margin:8px 0 0">Her eşik ayrı olaydır, kişi sayısı değildir.</p></section>
+        </div>
+        <div class="arac">
+          <button id="tCsv" class="ghost mini">CSV indir</button>
+          <button id="tTemiz" class="ghost mini">30 günden eskiyi sil</button>
+        </div>
+        <p id="tMsg" class="alt" style="margin:10px 0 0"></p>
+      </div>
     </div>
 
   </section>
@@ -201,9 +298,20 @@ $('gir').onclick = async () => {
   if (error) {
     $('hata').textContent = error.message === 'Invalid login credentials' ? 'E-posta veya şifre yanlış.' : error.message;
     token = null;
-    if (window.turnstile && turnstileId !== null) turnstile.reset(turnstileId);
+    if (window.turnstile && turnstileId !== null) window.turnstile.reset(turnstileId);
   }
 };
+
+/* ---------- sekmeler ---------- */
+document.querySelectorAll('.tab').forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll('.tab').forEach(x => x.classList.remove('on'));
+    document.querySelectorAll('.gorunum').forEach(x => x.classList.add('hide'));
+    b.classList.add('on');
+    $(b.dataset.v).classList.remove('hide');
+    if (b.dataset.v === 'vTrafik') T.yukle();
+  };
+});
 
 /* ---------- hedef ---------- */
 $('hedef').onchange = () => {
@@ -331,6 +439,218 @@ function ciz() {
 
 $('ara').oninput = ciz;
 $('yenile').onclick = listeCek;
+
+/* ---------- trafik ---------- */
+const T = { istekNo: 0, satir: [] };
+
+const tFmt = n => Number(n || 0).toLocaleString('tr-TR');
+const tYuzde = (n, d) => d ? Math.round(n / d * 100) + '%' : '—';
+const tGun = (geri, simdi) => new Date((simdi === undefined ? Date.now() : simdi) - geri * 86400000).toISOString().slice(0, 10);
+
+function tAralik(secim, ozel, simdi) {
+  const bugun = tGun(0, simdi), enEski = tGun(29, simdi);
+  if (secim === 'custom' && /^\d{4}-\d{2}-\d{2}$/.test(ozel || '') && ozel >= enEski && ozel <= bugun) return [ozel, ozel];
+  if (secim === 'yesterday') return [tGun(1, simdi), tGun(1, simdi)];
+  if (secim === 'day2') return [tGun(2, simdi), tGun(2, simdi)];
+  if (secim === '7' || secim === '30') return [tGun(Number(secim) - 1, simdi), bugun];
+  return [bugun, bugun];
+}
+
+function tHata(e) {
+  const m = String(e?.message || e || '');
+  if (e?.code === '42P01' || /relation .*events.* does not exist/i.test(m)) return 'events tablosu yok. database/01-traffic.sql dosyasını Supabase SQL Editor\'de çalıştır.';
+  if (e?.code === '42501' || /permission denied/i.test(m)) return 'Okuma yetkisi yok. SQL dosyasındaki policy\'leri uygula.';
+  if (/JWT|token|session/i.test(m)) return 'Oturum bitti, çıkıp tekrar giriş yap.';
+  return m || 'Bilinmeyen hata.';
+}
+
+const tKaydirmaMi = x => /^kaydirma: (25|50|75|100)$/.test(String(x.etiket || ''));
+
+function tKanal(k) {
+  k = String(k || '').toLowerCase();
+  if (k === 'arama:google' || k.startsWith('arama:google.')) return 'Google arama';
+  if (k.startsWith('arama:')) return 'Diğer arama';
+  if (k === 'direkt') return 'Doğrudan / kaynak yok';
+  if (k === 'ic') return 'Site içi';
+  if (k === 'telegram' || k.startsWith('telegram')) return 'Telegram';
+  if (k === 'whatsapp' || k.startsWith('whatsapp')) return 'WhatsApp';
+  if (k === 'telefon') return 'Telefon';
+  if (k.startsWith('sosyal:')) return 'Sosyal / yönlendirme';
+  if (k.startsWith('site:')) return 'Diğer siteler';
+  return 'Bilinmiyor';
+}
+
+function tSay(v) {
+  const m = { views: 0, search: 0, google: 0, direct: 0, clicks: 0, full: 0 };
+  v.forEach(x => {
+    const n = Number(x.adet) || 0, k = tKanal(x.kaynak);
+    if (x.tur === 'sayfa') {
+      m.views += n;
+      if (k === 'Google arama' || k === 'Diğer arama') m.search += n;
+      if (k === 'Google arama') m.google += n;
+      if (k === 'Doğrudan / kaynak yok') m.direct += n;
+    } else if (x.tur === 'tik') {
+      if (tKaydirmaMi(x)) { if (Number(String(x.etiket).split(':')[1]) === 100) m.full += n; }
+      else m.clicks += n;
+    }
+  });
+  return m;
+}
+
+function tGrup(arr, alan) {
+  const m = new Map();
+  arr.forEach(x => {
+    const k = typeof alan === 'function' ? alan(x) : String(x[alan] || 'Bilinmiyor');
+    m.set(k, (m.get(k) || 0) + (Number(x.adet) || 0));
+  });
+  return [...m.entries()].sort((a, b) => b[1] - a[1]);
+}
+
+function tCubuk(kutu, liste, limit) {
+  kutu.innerHTML = '';
+  if (!liste.length) { kutu.innerHTML = '<p class="alt" style="margin:0">Kayıt yok.</p>'; return; }
+  const en = Math.max(...liste.map(x => x[1])) || 1;
+  liste.slice(0, limit || 15).forEach(x => {
+    const d = document.createElement('div');
+    d.className = 'sira';
+    d.innerHTML = '<div class="sira-bas"><span></span><b>' + tFmt(x[1]) + '</b></div><div class="cubuk2"><i style="width:' + Math.round(x[1] / en * 100) + '%"></i></div>';
+    d.querySelector('span').textContent = x[0];
+    kutu.appendChild(d);
+  });
+}
+
+async function tCek(bas, son) {
+  const LIMIT = 1000;
+  let out = [];
+  for (let ofs = 0; ofs < 200000; ofs += LIMIT) {
+    const { data, error } = await sb.from('events')
+      .select('gun,yol,kaynak,tur,etiket,adet')
+      .gte('gun', bas).lte('gun', son)
+      .order('gun', { ascending: true })
+      .order('yol', { ascending: true })
+      .order('kaynak', { ascending: true })
+      .order('tur', { ascending: true })
+      .order('etiket', { ascending: true })
+      .range(ofs, ofs + LIMIT - 1);
+    if (error) throw error;
+    if (!data || !data.length) return out;
+    out = out.concat(data);
+    if (data.length < LIMIT) return out;
+  }
+  throw new Error('Aralık çok büyük, daha kısa bir tarih seç.');
+}
+
+function tGunler(v, bas, son) {
+  const m = new Map();
+  v.forEach(x => {
+    if (typeof x.gun !== 'string') return;
+    if (!m.has(x.gun)) m.set(x.gun, []);
+    m.get(x.gun).push(x);
+  });
+  const rows = [];
+  for (let d = Date.parse(son + 'T00:00:00Z'), min = Date.parse(bas + 'T00:00:00Z'); d >= min; d -= 86400000) {
+    const g = new Date(d).toISOString().slice(0, 10);
+    rows.push([g, tSay(m.get(g) || [])]);
+  }
+  return rows;
+}
+
+T.yukle = async function () {
+  const id = ++T.istekNo;
+  const secim = $('tAralik').value, ozel = $('tGun'), bugun = tGun(0);
+  ozel.min = tGun(29); ozel.max = bugun;
+  if (!ozel.value || ozel.value < ozel.min || ozel.value > ozel.max) ozel.value = bugun;
+  ozel.hidden = secim !== 'custom';
+  const ar = tAralik(secim, ozel.value);
+  $('tDonem').textContent = ar[0] === ar[1] ? ar[0] : ar[0] + ' – ' + ar[1];
+  $('tDurum').textContent = 'Yükleniyor…';
+  $('tMsg').textContent = '';
+  $('tMsg').className = 'alt';
+
+  try {
+    const ham = await tCek(ar[0], ar[1]);
+    if (id !== T.istekNo) return;
+
+    const panelGizle = $('tPanel').checked;
+    const v = panelGizle ? ham.filter(x => !/^\/(panel|pages\/panel)/.test(x.yol)) : ham;
+    T.satir = v;
+
+    const sayfa = v.filter(x => x.tur === 'sayfa');
+    const tik = v.filter(x => x.tur === 'tik' && !tKaydirmaMi(x));
+    const kaydirma = v.filter(x => x.tur === 'tik' && tKaydirmaMi(x));
+    const m = tSay(v);
+
+    const kart = (b, n, alt) => '<div class="kart-k"><span>' + b + '</span><b>' + tFmt(n) + '</b><small>' + alt + '</small></div>';
+    $('tKartlar').innerHTML =
+      kart('Görüntüleme', m.views, 'Tekil ziyaretçi değil') +
+      kart('Arama kaynaklı', m.search, tYuzde(m.search, m.views) + ' · tüm görüntülemeler içinde') +
+      kart('Google kaynaklı', m.google, tYuzde(m.google, m.views) + ' · Google arama') +
+      kart('Doğrudan', m.direct, 'Kaynak yok veya direkt') +
+      kart('Tıklama', m.clicks, 'Kaydırmalar hariç') +
+      kart('Tam kaydırma', m.full, '%100 eşiği') +
+      kart('Tıklama / görüntüleme', m.views ? (m.clicks / m.views).toFixed(2) : '—', 'Oran, tıklama başına');
+
+    tCubuk($('tKanallar'), tGrup(sayfa, x => tKanal(x.kaynak)));
+    tCubuk($('tKaynak'), tGrup(sayfa, 'kaynak'));
+    tCubuk($('tSayfa'), tGrup(sayfa, 'yol'));
+    tCubuk($('tTik'), tGrup(tik, 'etiket'));
+    tCubuk($('tKaydirma'), [25, 50, 75, 100].map(n => [
+      n + '%',
+      kaydirma.filter(x => Number(String(x.etiket).split(':')[1]) === n).reduce((a, x) => a + (Number(x.adet) || 0), 0)
+    ]));
+
+    $('tGunler').innerHTML = '<table class="trafik-tab"><thead><tr><th>Tarih (UTC)</th><th>Görüntüleme</th><th>Arama</th><th>Google</th><th>Direkt</th><th>Tıklama</th><th>%100</th></tr></thead><tbody>' +
+      tGunler(v, ar[0], ar[1]).map(([g, n]) =>
+        '<tr><td><button type="button" data-gun="' + g + '">' + g + '</button></td>' +
+        [n.views, n.search, n.google, n.direct, n.clicks, n.full].map(k => '<td>' + tFmt(k) + '</td>').join('') + '</tr>'
+      ).join('') + '</tbody></table>';
+
+    $('tDurum').textContent = 'Güncellendi · ' + tFmt(v.length) + ' toplu kayıt' + (panelGizle && ham.length !== v.length ? ' · ' + tFmt(ham.length - v.length) + ' panel kaydı gizlendi' : '');
+  } catch (e) {
+    if (id !== T.istekNo) return;
+    $('tDurum').textContent = 'Veri alınamadı.';
+    $('tMsg').textContent = tHata(e);
+    $('tMsg').className = 'alt err';
+    ['tKartlar', 'tGunler', 'tKanallar', 'tKaynak', 'tSayfa', 'tTik', 'tKaydirma'].forEach(k => { $(k).innerHTML = ''; });
+  }
+};
+
+T.gunSec = g => { $('tAralik').value = 'custom'; $('tGun').value = g; T.yukle(); };
+
+$('tAralik').onchange = T.yukle;
+$('tGun').onchange = T.yukle;
+$('tPanel').onchange = T.yukle;
+$('tYenile').onclick = T.yukle;
+$('tGunler').addEventListener('click', e => {
+  const b = e.target.closest('[data-gun]');
+  if (b && /^\d{4}-\d{2}-\d{2}$/.test(b.dataset.gun)) T.gunSec(b.dataset.gun);
+});
+
+$('tCsv').onclick = () => {
+  if (!T.satir.length) { $('tMsg').textContent = 'Dışa aktarılacak kayıt yok.'; return; }
+  const satir = [['gun', 'yol', 'kaynak', 'tur', 'etiket', 'adet']]
+    .concat(T.satir.map(x => [x.gun, x.yol, x.kaynak, x.tur, x.etiket, x.adet]));
+  const csv = satir.map(r => r.map(c => '"' + String(c ?? '').replace(/"/g, '""') + '"').join(';')).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = 'trafik-' + $('tDonem').textContent.replace(/[^\d-]/g, '_') + '.csv';
+  a.click();
+  URL.revokeObjectURL(a.href);
+};
+
+$('tTemiz').onclick = async () => {
+  if (!confirm('30 günden eski trafik kayıtları silinsin mi?')) return;
+  $('tMsg').textContent = 'Siliniyor…';
+  $('tMsg').className = 'alt';
+  const { data, error } = await sb.rpc('event_temizle', { p_gun: 30 });
+  if (error) {
+    $('tMsg').textContent = 'Silinemedi: ' + tHata(error);
+    $('tMsg').className = 'alt err';
+    return;
+  }
+  $('tMsg').textContent = (Number(data) || 0) + ' eski kayıt silindi.';
+  T.yukle();
+};
 
 /* Mevcut dosyaları silme ve üzerine yazma, referans ve yedek doğrulamasına kadar kapalı. */
 </script>
