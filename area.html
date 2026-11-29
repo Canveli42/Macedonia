@@ -61,7 +61,7 @@ footer a{color:var(--gold2)}
     <a href="/prices">Prices</a>
     <a href="/contact">Contact</a>
   </nav>
-  <div class="diller"><span class="on">EN</span><a href="/mk/centar-eskort" hreflang="mk" id="dilMk">MK</a></div>
+  <div class="diller"><span class="on">EN</span><a href="/mk/centar-eskort" hreflang="mk" id="dilMk">MK</a><a href="/tr/centar-eskort" hreflang="tr" id="dilTr">TR</a></div>
   <a class="btn" href="https://wa.me/905415780226?text=Hello%2C%20I%20am%20writing%20from%20macedoniaescort.com%20for%20Skopje." target="_blank" rel="noopener">Catalog</a>
 </div></header>
 
@@ -149,10 +149,13 @@ document.getElementById("body").innerHTML=
   C.sss.map(([q,a])=>`<div class="block"><b>${q}</b><br>${a}</div>`).join("");
 
 const url="https://www.macedoniaescort.com/"+slug;
-const mkUrl="https://www.macedoniaescort.com/mk/"+slug.replace(/-escort$/,"-eskort");
+const dilSlug=slug.replace(/-escort$/,"-eskort");
+const mkUrl="https://www.macedoniaescort.com/mk/"+dilSlug;
+const trUrl="https://www.macedoniaescort.com/tr/"+dilSlug;
 document.querySelector('link[rel="canonical"]').href=url;
 document.getElementById("dilMk").href=mkUrl;
-[["en",url],["mk",mkUrl],["x-default",url]].forEach(function(h){
+document.getElementById("dilTr").href=trUrl;
+[["en",url],["mk",mkUrl],["tr",trUrl],["x-default",url]].forEach(function(h){
   const l=document.createElement("link");
   l.rel="alternate"; l.hreflang=h[0]; l.href=h[1];
   document.head.appendChild(l);
