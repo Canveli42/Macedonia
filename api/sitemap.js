@@ -4,16 +4,26 @@ export default function handler(req, res) {
   const today = new Date().toISOString().slice(0, 10);
   const pages = [
     ["/", "1.0", "daily"],
+    ["/mk", "1.0", "weekly"],
     ["/prices", "0.8", "weekly"],
+    ["/mk/ceni", "0.8", "weekly"],
     ["/contact", "0.7", "monthly"],
+    ["/mk/kontakt", "0.7", "monthly"],
     ["/how-to-book-escort-skopje", "0.8", "monthly"],
     ["/skopje-night-guide", "0.7", "monthly"],
+    ["/mk/skopje-noke", "0.7", "monthly"],
     ["/centar-escort", "0.9", "weekly"],
+    ["/mk/centar-eskort", "0.9", "weekly"],
     ["/aerodrom-escort", "0.8", "weekly"],
+    ["/mk/aerodrom-eskort", "0.8", "weekly"],
     ["/karpos-escort", "0.8", "weekly"],
+    ["/mk/karpos-eskort", "0.8", "weekly"],
     ["/cair-escort", "0.7", "weekly"],
+    ["/mk/cair-eskort", "0.7", "weekly"],
     ["/kisela-voda-escort", "0.7", "weekly"],
-    ["/vodno-escort", "0.7", "weekly"]
+    ["/mk/kisela-voda-eskort", "0.7", "weekly"],
+    ["/vodno-escort", "0.7", "weekly"],
+    ["/mk/vodno-eskort", "0.7", "weekly"]
   ];
   const urls = pages.map(([p, pr, ch]) =>
     `  <url>\n    <loc>${BASE}${p}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>${ch}</changefreq>\n    <priority>${pr}</priority>\n  </url>`
