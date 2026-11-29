@@ -24,12 +24,66 @@ html[lang="mk"] .rd-language-options::before{content:"ИЗБЕРЕТЕ ЈАЗИ�
 .rd-language-options a:hover{background:#d8b87819;border-color:#d8b87840;color:#f3d9a1;text-decoration:none}
 .rd-language-current{background:linear-gradient(110deg,#b79a5229,#d8b8780d);border-color:#d8b87858;color:#f3d9a1}
 .rd-language-current>span{display:grid;place-items:center;margin-left:auto;width:21px;height:21px;font-size:12px;background:linear-gradient(#f0d9ae,#bd9955);color:#201807;border-radius:50%;box-shadow:0 2px 8px #0003}
-.header-in .rd-language{margin-left:auto}
-.header-in .btn-katalog{margin-left:0}
-@media(min-width:681px){.header-in .rd-language-options{right:auto;left:0}}
 @media(prefers-reduced-motion:no-preference){.rd-language[open] .rd-language-options{animation:rd-language-in .18s ease-out}@keyframes rd-language-in{from{opacity:0;transform:translateY(-5px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}}
-.rd-language-suggestion{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;padding:12px 18px;background:linear-gradient(100deg,#151f32,#1b2638,#151f32);color:#e9eef6;text-align:center;font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;border-bottom:1px solid #b99b5a55}
-.rd-language-suggestion a{color:#141008;background:linear-gradient(#f0d9ae,#d8b878);border-radius:8px;padding:6px 11px;font-weight:700;text-decoration:none}
-.rd-language-suggestion button{font:inherit;border:1px solid #566072;color:#d5dbe4;background:transparent;border-radius:8px;padding:5px 9px;cursor:pointer}
-@media(max-width:680px){.rd-language summary{min-height:40px;padding:7px 10px;border-radius:11px;gap:7px}.rd-lang-full{display:none}.rd-lang-short{display:inline;letter-spacing:.08em}.rd-language-options{width:224px;max-width:calc(100vw - 24px)}header .hin .rd-language{margin-left:auto}}
-@media(max-width:380px){.header-in{gap:9px}.header-in .rd-language{margin-left:auto}.header-in .btn-katalog{padding:9px 13px}}
+/* Shared public header — identical layout on all pages. */
+header.rd-public-header{position:sticky;top:0;z-index:60;background:rgba(10,16,32,.97);border-bottom:1px solid #d8b8782e;padding:0;backdrop-filter:blur(12px)}
+.rd-public-header .header-in{box-sizing:border-box;position:relative;display:flex;align-items:center;flex-wrap:nowrap;gap:14px;width:min(1120px,100%);max-width:1120px;margin:0 auto;padding:10px 18px}
+.rd-public-header a.brand{display:flex;align-items:center;flex:0 0 auto;gap:10px;min-width:0;color:#e9eef6;text-decoration:none;font-family:Georgia,serif}
+.rd-public-header .brand .mark{width:40px;height:40px;flex:0 0 auto;display:block}
+.rd-public-header .wordmark{display:flex;flex-direction:column;line-height:1.05;font:20px/1.05 Georgia,serif;letter-spacing:.02em}
+.rd-public-header .wordmark b{color:#d8b878;font-weight:700}
+.rd-public-header .wordmark i{font-style:normal;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#9aa8bc;margin-top:4px;white-space:nowrap}
+.rd-public-header .rd-language{margin-left:auto}
+.rd-public-header .rd-desktop-nav{display:flex;align-items:center;justify-content:flex-end;flex:1 1 auto;min-width:0;gap:5px;padding:0;margin:0;order:0;overflow:visible;flex-wrap:nowrap}
+.rd-public-header .rd-desktop-nav a{display:block;flex:0 0 auto;font-size:13.5px;line-height:1.35;color:#a6b2c4;padding:9px 8px;border:0;border-radius:8px;background:transparent;white-space:nowrap;text-decoration:none}
+.rd-public-header .rd-desktop-nav a:hover,.rd-public-header .rd-desktop-nav a[aria-current="page"]{background:#d8b87813;color:#f0d9ae}
+.rd-public-header .rd-mobile-menu{display:none;flex:0 0 auto;position:static;margin:0}
+.rd-mobile-menu summary{box-sizing:border-box;display:grid;place-items:center;width:42px;height:42px;border:1px solid #d8b87859;border-radius:11px;color:#efd49d;background:linear-gradient(145deg,#1b2231,#101928);list-style:none;cursor:pointer}
+.rd-mobile-menu summary::-webkit-details-marker{display:none}
+.rd-mobile-menu summary:focus-visible,.rd-public-header nav a:focus-visible{outline:2px solid #e8c984;outline-offset:3px}
+.rd-mobile-menu[open] summary{border-color:#e8c984;background:#222d3e}
+.rd-public-header .rd-mobile-menu:not([open]) .rd-mobile-nav{display:none}
+.rd-public-header .rd-mobile-nav{box-sizing:border-box;position:absolute;inset-inline:12px;top:calc(100% + 7px);z-index:95;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:0;padding:9px;overflow:auto;max-height:70vh;max-height:70dvh;order:0;width:auto;background:linear-gradient(145deg,#1c273a,#101928);border:1px solid #b8996380;border-radius:14px;box-shadow:0 16px 45px #0009}
+.rd-public-header .rd-mobile-nav a{display:flex;align-items:center;justify-content:center;min-height:44px;padding:10px 7px;border:1px solid #d8b87825;border-radius:9px;font:600 13px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;text-align:center;color:#e6ecf5;background:#0c14234d;white-space:normal;text-decoration:none}
+.rd-public-header .rd-mobile-nav a:hover,.rd-public-header .rd-mobile-nav a[aria-current="page"]{background:#d8b87820;border-color:#d8b87870;color:#f5dfb2}
+html{scroll-padding-top:76px}
+@media(min-width:1101px){.rd-public-header .rd-language-options{right:auto;left:0}}
+@media(max-width:1100px){
+  .rd-public-header .header-in{gap:9px;padding:8px 12px;min-height:55px}
+  .rd-public-header a.brand{flex:1 1 auto;gap:7px}
+  .rd-public-header .brand .mark{width:34px;height:34px}
+  .rd-public-header .wordmark{display:block;font-size:clamp(14px,4.1vw,17px);letter-spacing:0;white-space:nowrap}
+  .rd-public-header .wordmark b{margin-left:3px}
+  .rd-public-header .wordmark i{display:block;font-size:8px;letter-spacing:.17em;margin-top:3px}
+  .rd-public-header .rd-language{margin-left:0}
+  .rd-public-header .rd-language summary{min-height:42px;padding:7px 10px;border-radius:11px;gap:7px}
+  .rd-public-header .rd-lang-full{display:none}
+  .rd-public-header .rd-lang-short{display:inline;letter-spacing:.08em}
+  .rd-public-header .rd-language-options{width:224px;max-width:calc(100vw - 24px);right:0;left:auto}
+  .rd-public-header .rd-desktop-nav{display:none}
+  .rd-public-header .rd-mobile-menu{display:block}
+  html{scroll-padding-top:65px}
+}
+@media(max-width:350px){
+  .rd-public-header .header-in{gap:7px;padding-inline:10px}
+  .rd-public-header .brand .mark{width:30px;height:30px}
+  .rd-public-header a.brand{gap:5px}
+  .rd-public-header .rd-language summary{padding:7px 8px;gap:6px}
+  .rd-public-header .rd-language summary::before{width:21px;height:14px}
+  .rd-mobile-menu summary{width:40px}
+}
+/* Bottom language invitation — not a modal and does not move page content. */
+.rd-language-suggestion{box-sizing:border-box;position:fixed;z-index:1000;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));width:min(520px,calc(100% - 24px));max-height:75vh;max-height:75dvh;overflow:auto;display:flex;flex-direction:column;gap:14px;padding:17px 18px 15px;background:linear-gradient(140deg,#1e2b40 0%,#141e30 48%,#0f1727 100%);color:#eef3fb;border:1px solid #d8b878a8;border-radius:17px;box-shadow:0 18px 55px #000a,0 0 0 1px #d8b87813;text-align:left;font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+.rd-suggestion-intro{display:flex;gap:12px;align-items:flex-start}
+.rd-suggestion-icon{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:12px;border:1px solid #dfc58d;background:linear-gradient(145deg,#dfc58d,#b89753);color:#20190e;font-size:15px;font-weight:800;letter-spacing:.06em}
+.rd-suggestion-copy{min-width:0;flex:1}
+.rd-suggestion-title{display:block;font-weight:750;font-size:16px;line-height:1.35;color:#f7e4ba}
+.rd-language-suggestion .rd-suggestion-description{margin:5px 0 0;font-size:13px;line-height:1.45;color:#bdc9da}
+.rd-suggestion-actions{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:8px}
+.rd-language-suggestion .rd-suggestion-actions a,.rd-language-suggestion .rd-suggestion-actions button{box-sizing:border-box;display:flex;align-items:center;justify-content:center;min-height:44px;font:700 13.5px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;padding:9px 10px;margin:0;border-radius:10px;text-align:center;cursor:pointer;white-space:normal;text-decoration:none}
+.rd-language-suggestion .rd-suggestion-actions a{color:#20180d;background:linear-gradient(180deg,#f3dfb3,#d8b878);border:1px solid #f0d9a580;box-shadow:0 3px 10px #0003}
+.rd-language-suggestion .rd-suggestion-actions a:hover{background:#f4dfb3}
+.rd-language-suggestion .rd-suggestion-actions button{color:#e3e9f4;background:#ffffff08;border:1px solid #8c9cb454}
+.rd-language-suggestion .rd-suggestion-actions button:hover{background:#ffffff15}
+@media(max-width:390px){.rd-language-suggestion{gap:12px;padding:14px 13px 13px}.rd-suggestion-icon{flex-basis:36px;width:36px;height:36px;font-size:13px}.rd-suggestion-intro{gap:9px}.rd-suggestion-title{font-size:15px}.rd-suggestion-actions{gap:7px;grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:no-preference){.rd-language-suggestion{animation:rd-suggestion-in .2s ease-out}@keyframes rd-suggestion-in{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}}
