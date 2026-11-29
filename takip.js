@@ -11,14 +11,14 @@
     if (h.indexOf("wa.me") > -1 || h.indexOf("whatsapp") > -1) return "whatsapp: " + t;
     if (h.indexOf("t.me") > -1) return "telegram: " + t;
     if (h.indexOf("tel:") > -1) return "telefon: " + t;
-    if (/^\/(prices|contact|centar|aerodrom|karpos|cair|kisela|vodno|how-to-book|skopje-night-guide|kibris)/.test(h)) return "iç link: " + h.split(/[?#]/, 1)[0];
+    try { var u = new URL(h, location.href); if (h && !h.startsWith("#") && u.origin === location.origin) return "iç link: " + u.pathname; } catch (_) {}
     return t || "bağlantı";
   }
 
   function gonder(v) {
     var s = JSON.stringify(v);
-    if (navigator.sendBeacon) navigator.sendBeacon("/api/takip", new Blob([s], { type: "application/json" }));
-    else fetch("/api/takip", { method: "POST", headers: { "Content-Type": "application/json" }, body: s, keepalive: true });
+    if (navigator.sendBeacon && navigator.sendBeacon("/api/takip", new Blob([s], { type: "application/json" }))) return;
+    fetch("/api/takip", { method: "POST", headers: { "Content-Type": "application/json" }, body: s, keepalive: true }).catch(function(){});
   }
 
   document.addEventListener("click", function (e) {
@@ -27,7 +27,7 @@
     var now = Date.now();
     if (now - son < 400) return;
     son = now;
-    gonder({ yol: location.pathname, etiket: etiket(a) });
+    gonder({ yol: location.pathname, tur: "click", etiket: etiket(a) });
   }, true);
 
   var gecti = {}, zaman = 0;
@@ -39,7 +39,7 @@
     if (h < 200) return;
     var oran = Math.min(100, Math.round((window.scrollY / h) * 100));
     [25, 50, 75, 100].forEach(function (p) {
-      if (oran >= p && !gecti[p]) { gecti[p] = 1; gonder({ yol: location.pathname, etiket: "kaydirma: " + p }); }
+      if (oran >= p && !gecti[p]) { gecti[p] = 1; gonder({ yol: location.pathname, tur: "scroll", etiket: "kaydirma: " + p }); }
     });
   }, { passive: true });
 })();

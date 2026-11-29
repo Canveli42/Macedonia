@@ -3,26 +3,128 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "rewrites": [
-    { "source": "/mk", "destination": "/mk/index.html" },
-    { "source": "/mk/:slug", "destination": "/mk/:slug.html" },
-    { "source": "/tr", "destination": "/tr/index.html" },
-    { "source": "/tr/:slug", "destination": "/tr/:slug.html" },
-    { "source": "/sitemap.xml", "destination": "/api/sitemap" },
-    { "source": "/centar-escort", "destination": "/area?slug=centar-escort" },
-    { "source": "/aerodrom-escort", "destination": "/area?slug=aerodrom-escort" },
-    { "source": "/karpos-escort", "destination": "/area?slug=karpos-escort" },
-    { "source": "/cair-escort", "destination": "/area?slug=cair-escort" },
-    { "source": "/kisela-voda-escort", "destination": "/area?slug=kisela-voda-escort" },
-    { "source": "/vodno-escort", "destination": "/area?slug=vodno-escort" }
+    {
+      "source": "/sitemap.xml",
+      "destination": "/api/sitemap"
+    }
   ],
   "headers": [
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=()"
+        }
       ]
+    },
+    {
+      "source": "/panel",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://riwvmnivrjqotiexlegg.supabase.co; connect-src 'self' https://riwvmnivrjqotiexlegg.supabase.co https://cdn.jsdelivr.net https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; font-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
+        }
+      ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/area",
+      "has": [
+        {
+          "type": "query",
+          "key": "slug",
+          "value": "centar-escort"
+        }
+      ],
+      "destination": "/centar-escort",
+      "permanent": true
+    },
+    {
+      "source": "/area",
+      "has": [
+        {
+          "type": "query",
+          "key": "slug",
+          "value": "aerodrom-escort"
+        }
+      ],
+      "destination": "/aerodrom-escort",
+      "permanent": true
+    },
+    {
+      "source": "/area",
+      "has": [
+        {
+          "type": "query",
+          "key": "slug",
+          "value": "karpos-escort"
+        }
+      ],
+      "destination": "/karpos-escort",
+      "permanent": true
+    },
+    {
+      "source": "/area",
+      "has": [
+        {
+          "type": "query",
+          "key": "slug",
+          "value": "cair-escort"
+        }
+      ],
+      "destination": "/cair-escort",
+      "permanent": true
+    },
+    {
+      "source": "/area",
+      "has": [
+        {
+          "type": "query",
+          "key": "slug",
+          "value": "kisela-voda-escort"
+        }
+      ],
+      "destination": "/kisela-voda-escort",
+      "permanent": true
+    },
+    {
+      "source": "/area",
+      "has": [
+        {
+          "type": "query",
+          "key": "slug",
+          "value": "vodno-escort"
+        }
+      ],
+      "destination": "/vodno-escort",
+      "permanent": true
+    },
+    {
+      "source": "/area",
+      "destination": "/centar-escort",
+      "permanent": true
     }
   ]
 }

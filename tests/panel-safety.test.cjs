@@ -1,7 +1,7 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
-const s=fs.readFileSync(require('node:path').join(__dirname,'../panel.html'),'utf8');
+const s=['panel.html','panel.js'].map(f=>fs.readFileSync(require('node:path').join(__dirname,'..',f),'utf8')).join('\n');
 test('existing images are not deleted or overwritten by the panel',()=>{
   assert.doesNotMatch(s,/\.remove\(\[f\.yol\]\)|upsert:\s*true/);
   assert.match(s,/id="tumu" disabled/);

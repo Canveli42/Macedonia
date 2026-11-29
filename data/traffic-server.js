@@ -3,9 +3,12 @@ const SB = 'https://riwvmnivrjqotiexlegg.supabase.co';
 const KEY = 'sb_publishable_KsNbUatU2XCyVN03iVrBnQ_uD57Rham';
 const oku = (h, ad) => typeof h.get === 'function' ? h.get(ad) : h[ad];
 
+const warnings = new Map();
+function warn(key){const now=Date.now();if(!warnings.has(key)||now-warnings.get(key)>60000){warnings.set(key,now);console.warn('[traffic] '+key)}}
+
 async function writeEvent(headers, event) {
   const secret = process.env.TRAFFIC_WRITE_SECRET;
-  if (!secret || secret.length < 32) return false;
+  if (!secret || secret.length < 32) { warn('TRAFFIC_WRITE_SECRET missing or invalid'); return false; }
   try {
     const ham = String(oku(headers, 'x-vercel-forwarded-for') || 'unknown').trim().slice(0, 64);
     const ip = /^[0-9a-fA-F:.]+$/.test(ham) ? ham : 'unknown';
@@ -18,8 +21,9 @@ async function writeEvent(headers, event) {
       body: JSON.stringify({ ...event, p_secret: secret, p_ip_hash: hash }),
       signal: AbortSignal.timeout(4000)
     });
-    return r.ok && await r.json() === true;
-  } catch (_) { return false; }
+    if(!r.ok){warn('traffic RPC HTTP '+r.status);return false}
+    const accepted=await r.json()===true;if(!accepted)warn('traffic event declined (configuration or rate limit)');return accepted;
+  } catch (_) { warn('traffic RPC request failed'); return false; }
 }
 
 module.exports = { writeEvent };
