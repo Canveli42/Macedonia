@@ -10,6 +10,8 @@ sm|url:nth-of-type(3n+1)::before{content:counter(group,decimal-leading-zero) " �
 sm|url:nth-of-type(3n+2)::before{content:counter(group,decimal-leading-zero) " · 🇲🇰 МАКЕДОНСКИ"}
 sm|url:nth-of-type(3n)::before{content:counter(group,decimal-leading-zero) " · 🇹🇷 TÜRKÇE"}
 sm|loc{display:block;color:#e9eef6;font-size:13px;line-height:1.55;overflow-wrap:anywhere;word-break:break-word}
+sm|lastmod{display:block;padding-top:9px;border-top:1px solid #b8996326;color:#a8b5c8;font:12px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+sm|lastmod::before{content:"Last updated · ";color:#c6b084;font-weight:600}
 xh|link{display:none}
 sm|urlset::after{content:"XML sitemap • Language alternates are included in the underlying XML.";grid-column:1/-1;color:#9aabc2;font-size:12px;text-align:center;padding:18px 8px 0}
 @media(max-width:780px){sm|urlset{grid-template-columns:1fr;padding:20px 12px;gap:8px}sm|urlset::before{font-size:17px;padding:17px 16px}sm|url:nth-of-type(3n+1){margin-top:8px}sm|url{padding:13px 14px}}
