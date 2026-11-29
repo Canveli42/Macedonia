@@ -1,0 +1,42 @@
+name: IndexNow notifications
+
+on:
+  workflow_dispatch:
+    inputs:
+      path:
+        description: "Canonical path (empty = all current URLs)"
+        type: string
+        required: false
+        default: ""
+      mode:
+        description: "Verify only or submit a recent update"
+        type: choice
+        options:
+          - dry-run
+          - submit
+        default: dry-run
+  push:
+    branches: [main]
+    paths:
+      - 'a7f3c9d21b64e80f5c3a9d17b2e64f08.txt'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: indexnow-production
+  cancel-in-progress: false
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify production and notify IndexNow
+        env:
+          INDEXNOW_PATH: ${{ inputs.path || '' }}
+          INDEXNOW_MODE: ${{ github.event_name == 'push' && 'submit' || inputs.mode || 'dry-run' }}
+        run: node scripts/indexnow.cjs
