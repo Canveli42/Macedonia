@@ -2,12 +2,138 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
+<style>
+@charset "utf-8";
+*, ::before, ::after { box-sizing: border-box; }
+:root { --bg: #0a1020; --bg2: #0d1526; --panel: #111823; --line: rgba(216,184,120,.18); --gold: #d8b878; --gold2: #f0d9ae; --text: #e9eef6; --muted: #93a0b4; --wa: #25d366; --tg: #229ed9; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.65 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif; -webkit-font-smoothing: antialiased; }
+a { color: var(--gold2); text-decoration: none; }
+img { max-width: 100%; display: block; }
+h1, h2, h3 { margin: 0 0 .5em; line-height: 1.22; letter-spacing: -.01em; }
+p { margin: 0 0 1em; }
+.wrap { width: min(1120px,100%); margin: 0 auto; padding: 0 18px; }
+.site-header { position: sticky; top: 0; z-index: 60; background: rgba(10,16,32,.94); border-bottom: 1px solid var(--line); backdrop-filter: blur(10px); }
+.header-in { display: flex; align-items: center; gap: 14px; padding: 10px 18px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 10px; color: var(--text); flex: 0 0 auto; }
+.brand .mark { width: 40px; height: 40px; flex: 0 0 auto; }
+.wordmark { display: flex; flex-direction: column; line-height: 1.05; font-family: Georgia,serif; font-size: 20px; letter-spacing: .02em; }
+.wordmark b { color: var(--gold); font-weight: 700; }
+.wordmark i { font-style: normal; font-size: 10.5px; letter-spacing: .22em; text-transform: uppercase; color: var(--muted); margin-top: 4px; }
+.diller { display: flex; gap: 4px; margin-left: auto; flex: 0 0 auto; font-size: 12px; }
+.diller a, .diller span { padding: 5px 8px; border-radius: 7px; border: 1px solid var(--line); color: var(--muted); }
+.diller a:hover { color: var(--gold2); border-color: var(--gold); }
+.diller .on { background: rgba(216,184,120,.14); color: var(--gold2); border-color: var(--line); }
+.btn-katalog { flex: 0 0 auto; background: linear-gradient(180deg,var(--gold2),var(--gold)); color: #141008; font-weight: 700; font-size: 14px; padding: 10px 18px; border-radius: 999px; border: 0; white-space: nowrap; }
+nav { order: 3; flex: 1 0 100%; display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 10px; scrollbar-width: none; }
+nav::-webkit-scrollbar { display: none; }
+nav a { flex: 0 0 auto; font-size: 13.5px; color: var(--muted); padding: 7px 13px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); white-space: nowrap; }
+nav a:hover { color: var(--gold2); }
+@media (min-width: 860px) {
+  .header-in { flex-wrap: nowrap; padding: 12px 18px; }
+  nav { order: 0; flex: 1 1 auto; justify-content: flex-end; padding: 0; overflow: visible; }
+  nav a { background: transparent; border-color: transparent; padding: 6px 8px; }
+  .btn-katalog { margin-left: 6px; }
+}
+.hero { position: relative; overflow: hidden; display: flex; align-items: center; min-height: clamp(430px,70vh,640px); border-bottom: 1px solid var(--line); }
+.hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; }
+.hero::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg,rgba(10,16,32,.95),rgba(10,16,32,.6) 55%,rgba(10,16,32,.25)), linear-gradient(0deg,rgba(10,16,32,.85),transparent 45%); }
+.hero .wrap { position: relative; z-index: 2; padding: 60px 18px; }
+.badge { display: inline-block; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--gold2); background: rgba(216,184,120,.1); border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; margin-bottom: 18px; }
+.hero h1 { font-size: clamp(29px,6vw,54px); max-width: 20ch; }
+.hero h1 span { color: var(--gold); }
+.hero .lead { color: #d3dce9; max-width: 52ch; font-size: clamp(15px,2.1vw,18px); margin-bottom: 26px; }
+.hero-acts { display: flex; flex-wrap: wrap; gap: 12px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; background: linear-gradient(180deg,var(--gold2),var(--gold)); color: #141008; font-weight: 700; font-size: 15px; padding: 13px 26px; border: 0; border-radius: 999px; cursor: pointer; }
+.btn.wa { background: linear-gradient(180deg,#3ae07d,var(--wa)); color: #05270f; }
+.btn.tg { background: linear-gradient(180deg,#4bb8ea,var(--tg)); color: #04202e; }
+.btn.ghost { background: rgba(10,16,32,.5); color: var(--gold2); border: 1px solid var(--line); }
+.stats { border-bottom: 1px solid var(--line); background: var(--bg2); }
+.stats .wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line); }
+.stats div { background: var(--bg2); padding: 20px 14px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; }
+.stats b { font-family: Georgia,serif; font-size: clamp(21px,4vw,29px); color: var(--gold); line-height: 1; }
+.stats span { font-size: 11.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+@media (min-width: 760px) {
+  .stats .wrap { grid-template-columns: repeat(4,1fr); }
+}
+.band { position: relative; display: block; overflow: hidden; border-bottom: 1px solid var(--line); }
+.band img { width: 100%; height: clamp(190px,26vw,300px); object-fit: cover; }
+.band::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg,rgba(10,16,32,.94),rgba(10,16,32,.05) 70%); }
+.band-in { position: absolute; inset: auto 0 0; z-index: 2; padding-bottom: 20px; }
+.band-in .wrap { display: flex; flex-direction: column; gap: 4px; }
+.band-in b { font-family: Georgia,serif; font-size: clamp(19px,3vw,26px); color: #fff; }
+.band-in i { font-style: normal; font-size: 13.5px; color: #cfd8e6; }
+.band-in u { text-decoration: none; font-size: 13px; color: var(--gold2); border-bottom: 1px solid var(--line); align-self: flex-start; padding-bottom: 2px; }
+section { padding: clamp(40px,6vw,70px) 0; }
+.sec-head { max-width: 66ch; margin-bottom: 28px; }
+.sec-head h2 { font-size: clamp(22px,3.8vw,34px); }
+.sec-head h2 span { color: var(--gold); }
+.sec-head p { color: var(--muted); margin: 0; }
+.about { display: grid; gap: 20px; grid-template-columns: 1fr; }
+@media (min-width: 800px) {
+  .about { grid-template-columns: 1.15fr 1fr; align-items: center; }
+}
+.about img { width: 100%; border-radius: 18px; border: 1px solid var(--line); object-fit: cover; aspect-ratio: 4/5; }
+.about p { color: var(--muted); }
+.about p b { color: #fff; }
+.why { display: grid; gap: 14px; grid-template-columns: 1fr; }
+@media (min-width: 760px) {
+  .why { grid-template-columns: repeat(3,1fr); }
+}
+.why div { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 20px; }
+.why h3 { font-size: 16px; color: var(--gold2); }
+.why p { color: var(--muted); font-size: 14.5px; margin: 0; }
+.areas { display: flex; flex-wrap: wrap; gap: 8px; }
+.areas a { background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; font-size: 13.5px; color: var(--text); }
+.price { display: grid; gap: 12px; grid-template-columns: 1fr; }
+@media (min-width: 700px) {
+  .price { grid-template-columns: repeat(3,1fr); }
+}
+.price div { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 20px; text-align: center; }
+.price b { display: block; font-family: Georgia,serif; font-size: 30px; color: var(--gold); line-height: 1.1; }
+.price em { display: block; font-style: normal; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--gold2); margin-top: 8px; }
+.price span { display: block; font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+.note { color: var(--muted); font-size: 14px; margin-top: 14px; }
+.faq { border: 1px solid var(--line); border-radius: 14px; background: var(--panel); padding: 0 18px; max-width: 860px; }
+.faq details { border-bottom: 1px solid var(--line); padding: 16px 0; }
+.faq details:last-child { border-bottom: 0; }
+.faq summary { cursor: pointer; font-weight: 600; list-style: none; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; float: right; color: var(--gold); }
+.faq details[open] summary::after { content: "–"; }
+.faq p { color: var(--muted); font-size: 14.5px; margin: 10px 0 0; }
+.cta { border: 1px solid var(--line); border-radius: 20px; background: radial-gradient(700px 260px at 80% 0%,rgba(216,184,120,.16),transparent 70%), #151e2c; padding: clamp(24px,5vw,44px); text-align: center; }
+.cta-img { width: 100%; height: clamp(170px,24vw,250px); object-fit: cover; border-radius: 14px; border: 1px solid var(--line); margin-bottom: 22px; }
+.cta h2 { font-size: clamp(21px,3.4vw,29px); }
+.cta p { color: var(--muted); max-width: 52ch; margin: 0 auto 22px; }
+.cta .acts { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+footer { border-top: 1px solid var(--line); background: var(--bg2); padding: 34px 0 26px; }
+.f-in { display: flex; flex-wrap: wrap; gap: 22px; justify-content: space-between; }
+.f-brand { max-width: 34ch; }
+.f-brand p { color: var(--muted); font-size: 13.5px; margin: 10px 0 0; }
+.f-cols { display: flex; flex-wrap: wrap; gap: 26px; }
+.f-cols div { min-width: 140px; }
+.f-cols h4 { margin: 0 0 8px; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); }
+.f-cols a { display: block; color: var(--muted); font-size: 14px; padding: 3px 0; }
+.f-bottom { border-top: 1px solid var(--line); margin-top: 26px; padding-top: 16px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; color: var(--muted); font-size: 12.5px; }
+.partners { border-top: 1px solid var(--line); background: var(--bg2); padding: 26px 0 34px; }
+.partners-in { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 16px; }
+.partners a { display: inline-flex; line-height: 0; opacity: .85; transition: opacity .18s; }
+.partners a:hover, .partners a:focus-visible { opacity: 1; }
+.partners img { border: 0; display: block; height: auto; }
+@media (max-width: 520px) {
+  .partners-in { gap: 12px; }
+  .partners img { max-height: 60px; width: auto; }
+}
+</style>
+
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Скопје ескорт | Македонија ескорт агенција – Red Diamond</title>
 <meta name="description" content="Скопје ескорт агенција. Проверени девојки, испратени приватно на WhatsApp или Telegram. Фиксни цени, без депозит, кај нас во Скопје или на ваша адреса.">
 <link rel="canonical" href="https://www.macedoniaescort.com/mk">
 <link rel="alternate" hreflang="en" href="https://www.macedoniaescort.com/">
 <link rel="alternate" hreflang="mk" href="https://www.macedoniaescort.com/mk">
+<link rel="alternate" hreflang="tr" href="https://www.macedoniaescort.com/tr">
 <link rel="alternate" hreflang="x-default" href="https://www.macedoniaescort.com/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.macedoniaescort.com/mk">
@@ -17,114 +143,7 @@
 <meta property="og:locale" content="mk_MK">
 <meta name="theme-color" content="#0a1020">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%230a1020'/%3E%3Ctext x='24' y='32' text-anchor='middle' font-family='Georgia,serif' font-size='19' font-weight='700' fill='%23d8b878'%3ERD%3C/text%3E%3C/svg%3E">
-<style>
-@charset "utf-8";
-*,::before,::after{box-sizing:border-box}
-:root{--bg:#0a1020;--bg2:#0d1526;--panel:#111823;--line:rgba(216,184,120,.18);--gold:#d8b878;--gold2:#f0d9ae;--text:#e9eef6;--muted:#93a0b4;--wa:#25d366;--tg:#229ed9}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
-a{color:var(--gold2);text-decoration:none}
-img{max-width:100%;display:block}
-h1,h2,h3{margin:0 0 .5em;line-height:1.22;letter-spacing:-.01em}
-p{margin:0 0 1em}
-.wrap{width:min(1120px,100%);margin:0 auto;padding:0 18px}
-.site-header{position:sticky;top:0;z-index:60;background:rgba(10,16,32,.94);border-bottom:1px solid var(--line);backdrop-filter:blur(10px)}
-.header-in{display:flex;align-items:center;gap:14px;padding:10px 18px;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:10px;color:var(--text);flex:0 0 auto}
-.brand .mark{width:40px;height:40px;flex:0 0 auto}
-.wordmark{display:flex;flex-direction:column;line-height:1.05;font-family:Georgia,serif;font-size:20px;letter-spacing:.02em}
-.wordmark b{color:var(--gold);font-weight:700}
-.wordmark i{font-style:normal;font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);margin-top:4px}
-.diller{display:flex;gap:4px;margin-left:auto;flex:0 0 auto;font-size:12px}
-.diller a,.diller span{padding:5px 8px;border-radius:7px;border:1px solid var(--line);color:var(--muted)}
-.diller a:hover{color:var(--gold2);border-color:var(--gold)}
-.diller .on{background:rgba(216,184,120,.14);color:var(--gold2);border-color:var(--line)}
-.btn-katalog{flex:0 0 auto;background:linear-gradient(180deg,var(--gold2),var(--gold));color:#141008;font-weight:700;font-size:14px;padding:10px 18px;border-radius:999px;border:0;white-space:nowrap}
-nav{order:3;flex:1 0 100%;display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:none}
-nav::-webkit-scrollbar{display:none}
-nav a{flex:0 0 auto;font-size:13.5px;color:var(--muted);padding:7px 13px;border:1px solid var(--line);border-radius:999px;background:var(--panel);white-space:nowrap}
-nav a:hover{color:var(--gold2)}
-@media(min-width:860px){.header-in{flex-wrap:nowrap;padding:12px 18px}nav{order:0;flex:1 1 auto;justify-content:flex-end;padding:0;overflow:visible}nav a{background:transparent;border-color:transparent;padding:6px 8px}.btn-katalog{margin-left:6px}}
-.hero{position:relative;overflow:hidden;display:flex;align-items:center;min-height:clamp(430px,70vh,640px);border-bottom:1px solid var(--line)}
-.hero-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
-.hero::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(10,16,32,.95),rgba(10,16,32,.6) 55%,rgba(10,16,32,.25)),linear-gradient(0deg,rgba(10,16,32,.85),transparent 45%)}
-.hero .wrap{position:relative;z-index:2;padding:60px 18px}
-.badge{display:inline-block;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold2);background:rgba(216,184,120,.1);border:1px solid var(--line);border-radius:999px;padding:7px 14px;margin-bottom:18px}
-.hero h1{font-size:clamp(29px,6vw,54px);max-width:20ch}
-.hero h1 span{color:var(--gold)}
-.hero .lead{color:#d3dce9;max-width:52ch;font-size:clamp(15px,2.1vw,18px);margin-bottom:26px}
-.hero-acts{display:flex;flex-wrap:wrap;gap:12px}
-.btn{display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(180deg,var(--gold2),var(--gold));color:#141008;font-weight:700;font-size:15px;padding:13px 26px;border:0;border-radius:999px;cursor:pointer}
-.btn.wa{background:linear-gradient(180deg,#3ae07d,var(--wa));color:#05270f}
-.btn.tg{background:linear-gradient(180deg,#4bb8ea,var(--tg));color:#04202e}
-.btn.ghost{background:rgba(10,16,32,.5);color:var(--gold2);border:1px solid var(--line)}
-.stats{border-bottom:1px solid var(--line);background:var(--bg2)}
-.stats .wrap{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line)}
-.stats div{background:var(--bg2);padding:20px 14px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px}
-.stats b{font-family:Georgia,serif;font-size:clamp(21px,4vw,29px);color:var(--gold);line-height:1}
-.stats span{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-@media(min-width:760px){.stats .wrap{grid-template-columns:repeat(4,1fr)}}
-.band{position:relative;display:block;overflow:hidden;border-bottom:1px solid var(--line)}
-.band img{width:100%;height:clamp(190px,26vw,300px);object-fit:cover}
-.band::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(10,16,32,.94),rgba(10,16,32,.05) 70%)}
-.band-in{position:absolute;inset:auto 0 0 0;z-index:2;padding-bottom:20px}
-.band-in .wrap{display:flex;flex-direction:column;gap:4px}
-.band-in b{font-family:Georgia,serif;font-size:clamp(19px,3vw,26px);color:#fff}
-.band-in i{font-style:normal;font-size:13.5px;color:#cfd8e6}
-.band-in u{text-decoration:none;font-size:13px;color:var(--gold2);border-bottom:1px solid var(--line);align-self:flex-start;padding-bottom:2px}
-section{padding:clamp(40px,6vw,70px) 0}
-.sec-head{max-width:66ch;margin-bottom:28px}
-.sec-head h2{font-size:clamp(22px,3.8vw,34px)}
-.sec-head h2 span{color:var(--gold)}
-.sec-head p{color:var(--muted);margin:0}
-.about{display:grid;gap:20px;grid-template-columns:1fr}
-@media(min-width:800px){.about{grid-template-columns:1.15fr 1fr;align-items:center}}
-.about img{width:100%;border-radius:18px;border:1px solid var(--line);object-fit:cover;aspect-ratio:4/5}
-.about p{color:var(--muted)}
-.about p b{color:#fff}
-.why{display:grid;gap:14px;grid-template-columns:1fr}
-@media(min-width:760px){.why{grid-template-columns:repeat(3,1fr)}}
-.why div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
-.why h3{font-size:16px;color:var(--gold2)}
-.why p{color:var(--muted);font-size:14.5px;margin:0}
-.areas{display:flex;flex-wrap:wrap;gap:8px}
-.areas a{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:13.5px;color:var(--text)}
-.price{display:grid;gap:12px;grid-template-columns:1fr}
-@media(min-width:700px){.price{grid-template-columns:repeat(3,1fr)}}
-.price div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;text-align:center}
-.price b{display:block;font-family:Georgia,serif;font-size:30px;color:var(--gold);line-height:1.1}
-.price em{display:block;font-style:normal;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold2);margin-top:8px}
-.price span{display:block;font-size:12.5px;color:var(--muted);margin-top:4px}
-.note{color:var(--muted);font-size:14px;margin-top:14px}
-.faq{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:0 18px;max-width:860px}
-.faq details{border-bottom:1px solid var(--line);padding:16px 0}
-.faq details:last-child{border-bottom:0}
-.faq summary{cursor:pointer;font-weight:600;list-style:none}
-.faq summary::-webkit-details-marker{display:none}
-.faq summary::after{content:"+";float:right;color:var(--gold)}
-.faq details[open] summary::after{content:"–"}
-.faq p{color:var(--muted);font-size:14.5px;margin:10px 0 0}
-.cta{border:1px solid var(--line);border-radius:20px;background:radial-gradient(700px 260px at 80% 0%,rgba(216,184,120,.16),transparent 70%),#151e2c;padding:clamp(24px,5vw,44px);text-align:center}
-.cta-img{width:100%;height:clamp(170px,24vw,250px);object-fit:cover;border-radius:14px;border:1px solid var(--line);margin-bottom:22px}
-.cta h2{font-size:clamp(21px,3.4vw,29px)}
-.cta p{color:var(--muted);max-width:52ch;margin:0 auto 22px}
-.cta .acts{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
-footer{border-top:1px solid var(--line);background:var(--bg2);padding:34px 0 26px}
-.f-in{display:flex;flex-wrap:wrap;gap:22px;justify-content:space-between}
-.f-brand{max-width:34ch}
-.f-brand p{color:var(--muted);font-size:13.5px;margin:10px 0 0}
-.f-cols{display:flex;flex-wrap:wrap;gap:26px}
-.f-cols div{min-width:140px}
-.f-cols h4{margin:0 0 8px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
-.f-cols a{display:block;color:var(--muted);font-size:14px;padding:3px 0}
-.f-bottom{border-top:1px solid var(--line);margin-top:26px;padding-top:16px;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;color:var(--muted);font-size:12.5px}
-.partners{border-top:1px solid var(--line);background:var(--bg2);padding:26px 0 34px}
-.partners-in{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:16px}
-.partners a{display:inline-flex;line-height:0;opacity:.85;transition:opacity .18s ease}
-.partners a:hover,.partners a:focus-visible{opacity:1}
-.partners img{border:0;display:block;height:auto}
-@media(max-width:520px){.partners-in{gap:12px}.partners img{max-height:60px;width:auto}}
-</style>
+
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"LocalBusiness","name":"Red Diamond Skopje","alternateName":["Скопје ескорт","Македонија ескорт"],"url":"https://www.macedoniaescort.com/mk","image":"https://riwvmnivrjqotiexlegg.supabase.co/storage/v1/object/public/img/1795329475014-cover-1-.webp","telephone":"+905415780226","description":"Скопје ескорт агенција. Проверени девојки, приватно, фиксни цени, без депозит.","areaServed":["Скопје"],"openingHours":"Mo-Su 00:00-23:59","priceRange":"€€€"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Каде можам да ги видам девојките?","acceptedAnswer":{"@type":"Answer","text":"На WhatsApp или Telegram. Го праќаме тековниот каталог со фотографии, години и што нуди секоја девојка, обично за неколку минути."}},{"@type":"Question","name":"Кои делови од Скопје ги покривате?","acceptedAnswer":{"@type":"Answer","text":"Центар, Дебар Маало, Карпош, Аеродром, Чаир и Водно. Кај нас во Скопје или на ваша адреса."}},{"@type":"Question","name":"Барате ли депозит?","acceptedAnswer":{"@type":"Answer","text":"Не. Без депозит и без однапред плаќање. Плаќате во готовина на средбата."}}]}</script>
 </head>
@@ -132,22 +151,23 @@ footer{border-top:1px solid var(--line);background:var(--bg2);padding:34px 0 26p
 
 <header class="site-header">
   <div class="wrap header-in">
-    <a class="brand" href="/mk" aria-label="Скопје ескорт почетна">
+    <a class="brand" href="https://www.macedoniaescort.com/mk" aria-label="Скопје ескорт почетна">
       <svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><rect x="1.5" y="1.5" width="45" height="45" rx="12" fill="none" stroke="#d8b878" stroke-width="2.4"></rect><text x="24" y="32" text-anchor="middle" font-family="Georgia,serif" font-size="17" font-weight="700" fill="#d8b878">RD</text></svg>
       <span class="wordmark">Red<b>Diamond</b><i>Скопје ескорт</i></span>
     </a>
     <div class="diller">
-      <a href="/" hreflang="en">EN</a>
+      <a href="https://www.macedoniaescort.com/" hreflang="en">EN</a>
       <span class="on">MK</span>
+      <a href="https://www.macedoniaescort.com/tr" hreflang="tr">TR</a>
     </div>
     <a class="btn-katalog" href="https://wa.me/905415780226?text=Zdravo%2C%20pi%C5%A1uvam%20od%20macedoniaescort.com%20za%20Skopje.%20Prati%20katalog." target="_blank" rel="noopener">Каталог</a>
     <nav aria-label="Главно мени">
-      <a href="#about">За нас</a>
-      <a href="#services">Услуги</a>
-      <a href="#areas">Населби</a>
-      <a href="#prices">Цени</a>
-      <a href="#faq">Прашања</a>
-      <a href="#contact">Контакт</a>
+      <a href="https://www.macedoniaescort.com/mk#about">За нас</a>
+      <a href="https://www.macedoniaescort.com/mk#services">Услуги</a>
+      <a href="https://www.macedoniaescort.com/mk#areas">Населби</a>
+      <a href="https://www.macedoniaescort.com/mk#prices">Цени</a>
+      <a href="https://www.macedoniaescort.com/mk#faq">Прашања</a>
+      <a href="https://www.macedoniaescort.com/mk#contact">Контакт</a>
     </nav>
   </div>
 </header>
@@ -163,7 +183,7 @@ footer{border-top:1px solid var(--line);background:var(--bg2);padding:34px 0 26p
       <div class="hero-acts">
         <a class="btn wa" href="https://wa.me/905415780226?text=Zdravo%2C%20pi%C5%A1uvam%20od%20macedoniaescort.com%20za%20Skopje.%20Prati%20katalog." target="_blank" rel="noopener">WhatsApp</a>
         <a class="btn tg" href="https://t.me/PelinSkopje?text=Zdravo%2C%20pi%C5%A1uvam%20od%20sajtot%20Red%20Diamond" target="_blank" rel="noopener">Telegram</a>
-        <a class="btn ghost" href="#prices">Види цени</a>
+        <a class="btn ghost" href="https://www.macedoniaescort.com/mk#prices">Види цени</a>
       </div>
     </div>
   </section>
@@ -177,7 +197,7 @@ footer{border-top:1px solid var(--line);background:var(--bg2);padding:34px 0 26p
     </div>
   </div>
 
-  <a class="band" href="/mk/skopje-noke">
+  <a class="band" href="https://www.macedoniaescort.com/mk/skopje-noke">
     <img src="https://riwvmnivrjqotiexlegg.supabase.co/storage/v1/object/public/img/1795329470483-night-guide-1-.webp" alt="Ноќен излез во Скопје" loading="lazy">
     <span class="band-in"><span class="wrap"><b>Скопје ноќе</b><i>Барови, клубови и доцна храна по средбата — каде да се оди и што да се очекува.</i><u>Прочитај водич</u></span></span>
   </a>
@@ -222,7 +242,7 @@ footer{border-top:1px solid var(--line);background:var(--bg2);padding:34px 0 26p
         <p>Сме во Скопје, на пешачко растојание од главниот плоштад. Доаѓаме и кај вас, каде и да сте во градот.</p>
       </div>
       <div class="areas">
-        <a href="/mk/centar-eskort">Центар</a><a href="/mk/aerodrom-eskort">Аеродром</a><a href="/mk/karpos-eskort">Карпош</a><a href="/mk/cair-eskort">Чаир</a><a href="/mk/kisela-voda-eskort">Кисела Вода</a><a href="/mk/vodno-eskort">Водно</a>
+        <a href="https://www.macedoniaescort.com/mk/centar-eskort">Центар</a><a href="https://www.macedoniaescort.com/mk/aerodrom-eskort">Аеродром</a><a href="https://www.macedoniaescort.com/mk/karpos-eskort">Карпош</a><a href="https://www.macedoniaescort.com/mk/cair-eskort">Чаир</a><a href="https://www.macedoniaescort.com/mk/kisela-voda-eskort">Кисела Вода</a><a href="https://www.macedoniaescort.com/mk/vodno-eskort">Водно</a>
       </div>
       <p class="note">Кај нас е бесплатно — доаѓате вие. На ваша адреса е такси по километар, секогаш кажано однапред. Без изненадувања на врата.</p>
     </div>
@@ -239,7 +259,7 @@ footer{border-top:1px solid var(--line);background:var(--bg2);padding:34px 0 26p
         <div><b>€250</b><em>1 час · 2 рунди</em><span>Кај нас или во вашиот хотел</span></div>
         <div><b>€450</b><em>4 часа · 3 рунди</em><span>Кај нас или во вашиот хотел</span></div>
       </div>
-      <p class="note">30 минути е само кај нас — на ваша адреса започнува од 1 час. Плаќање во готовина на средбата или со банкарски трансфер. Без депозит.</p>
+      <p class="note">30 минути е само кај нас — на ваша адреса започнува од 1 час. Плаќање во готовина на средбата или со банкарски трансфер. Без депозит. <a href="https://www.macedoniaescort.com/mk/ceni">Целата ценовна листа</a>.</p>
     </div>
   </section>
 
@@ -283,9 +303,9 @@ footer{border-top:1px solid var(--line);background:var(--bg2);padding:34px 0 26p
       <div class="f-cols">
         <div>
           <h4>Скопје</h4>
-          <a href="#areas">Населби</a>
-          <a href="#services">Услуги</a>
-          <a href="#prices">Цени</a>
+          <a href="https://www.macedoniaescort.com/mk#areas">Населби</a>
+          <a href="https://www.macedoniaescort.com/mk#services">Услуги</a>
+          <a href="https://www.macedoniaescort.com/mk/ceni">Цени</a>
         </div>
         <div>
           <h4>Контакт</h4>
@@ -294,8 +314,9 @@ footer{border-top:1px solid var(--line);background:var(--bg2);padding:34px 0 26p
         </div>
         <div>
           <h4>Јазик</h4>
-          <a href="/">English</a>
-          <a href="/mk">Македонски</a>
+          <a href="https://www.macedoniaescort.com/">English</a>
+          <a href="https://www.macedoniaescort.com/mk">Македонски</a>
+          <a href="https://www.macedoniaescort.com/tr">Türkçe</a>
         </div>
       </div>
     </div>
@@ -308,9 +329,9 @@ footer{border-top:1px solid var(--line);background:var(--bg2);padding:34px 0 26p
 
 <footer class="partners">
   <div class="wrap partners-in">
-    <a href="https://www.eurogirlsescort.com" target="_blank" rel="noopener" title="EuroGirlsEscort.com"><img src="https://www.eurogirlsescort.com/dist/images/banners/234X60.jpg" alt="EuroGirlsEscort.com" width="234" height="60"></a>
+    <a href="https://www.eurogirlsescort.com/" target="_blank" rel="noopener" title="EuroGirlsEscort.com"><img src="https://www.eurogirlsescort.com/dist/images/banners/234X60.jpg" alt="EuroGirlsEscort.com" width="234" height="60"></a>
     <a href="https://devozki.com/" target="_blank" rel="noopener" title="Devozki.com"><img src="https://devozki.com/wp-content/uploads/2020/09/devozkibanner234x60.png" alt="Devozki.com" width="234" height="60"></a>
-    <a href="https://escortnews.eu" target="_blank" rel="noopener" title="Escort Girls"><img src="https://static.escortnews.eu/new/banners-2021/234x60.gif" alt="Escort Girls" width="234" height="60"></a>
+    <a href="https://escortnews.eu/" target="_blank" rel="noopener" title="Escort Girls"><img src="https://static.escortnews.eu/new/banners-2021/234x60.gif" alt="Escort Girls" width="234" height="60"></a>
     <a href="https://www.happyescorts.com/tr/" target="_blank" rel="noopener" title="HappyEscorts.com"><img src="https://www.happyescorts.com/images/stories/banner/happy_escorts/en/250x250__en_05__007.jpg" alt="HappyEscorts.com" width="250" height="250"></a>
   </div>
 </footer>
