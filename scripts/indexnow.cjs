@@ -1,6 +1,7 @@
 'use strict';
 
 // Site verification only: this key is served in the root text file.
+const { appendFileSync } = require('node:fs');
 const { groups } = require('../data/routes.js');
 const BASE = 'https://www.macedoniaescort.com';
 const KEY = 'a7f3c9d21b64e80f5c3a9d17b2e64f08';
@@ -26,8 +27,25 @@ async function waitForProduction(urls) {
   throw new Error('Production key or canonical sitemap is not ready; no URLs submitted.');
 }
 
+function writeSummary(mode, count, path, result) {
+  if (!process.env.GITHUB_STEP_SUMMARY) return;
+  const markdown = [
+    '## IndexNow result',
+    '',
+    '- UTC: ' + new Date().toISOString(),
+    '- Mode: ' + mode,
+    '- Scope: ' + (path || 'All canonical URLs'),
+    '- URLs selected: ' + count,
+    '- Result: ' + result,
+    ''
+  ].join('\n');
+  try { appendFileSync(process.env.GITHUB_STEP_SUMMARY, markdown + '\n', 'utf8'); }
+  catch (_) { console.warn('Unable to write workflow summary'); }
+}
+
 async function main() {
-  const path = (process.env.INDEXNOW_PATH || '').trim();
+  const rawPath = (process.env.INDEXNOW_PATH || '').trim();
+  const path = rawPath.length > 1 ? rawPath.replace(/\/$/, '') : rawPath;
   const mode = (process.env.INDEXNOW_MODE || 'dry-run').trim();
   if (!['dry-run', 'submit'].includes(mode)) throw new Error('Invalid mode');
   if (path && !PATHS.includes(path)) throw new Error('Path is not in the canonical route list');
@@ -36,7 +54,10 @@ async function main() {
   console.log('Canonical URLs selected:', urls.length);
   await waitForProduction(urls);
   console.log('Production verification file and sitemap confirmed.');
-  if (mode === 'dry-run') return;
+  if (mode === 'dry-run') {
+    writeSummary(mode, urls.length, path, 'Production key and sitemap verified; no notification sent.');
+    return;
+  }
   const response = await fetch(ENDPOINT, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json; charset=utf-8' },
@@ -45,6 +66,7 @@ async function main() {
     signal: AbortSignal.timeout(15000)
   });
   console.log('IndexNow:', response.status);
+  writeSummary(mode, urls.length, path, response.status === 200 ? 'HTTP 200 — accepted; indexing not guaranteed.' : response.status === 202 ? 'HTTP 202 — received; key verification pending.' : 'HTTP ' + response.status + ' — not accepted.');
   if (![200, 202].includes(response.status)) throw new Error('IndexNow submission not accepted: ' + response.status);
   console.log(response.status === 202 ? 'Received; verification pending.' : 'Accepted (not an indexing guarantee).');
 }
