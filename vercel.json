@@ -3,6 +3,8 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "rewrites": [
+    { "source": "/mk", "destination": "/mk/index.html" },
+    { "source": "/mk/:slug", "destination": "/mk/:slug.html" },
     { "source": "/sitemap.xml", "destination": "/api/sitemap" },
     { "source": "/centar-escort", "destination": "/area?slug=centar-escort" },
     { "source": "/aerodrom-escort", "destination": "/area?slug=aerodrom-escort" },
