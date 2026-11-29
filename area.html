@@ -18,13 +18,16 @@ h1,h2{margin:0 0 .5em;line-height:1.2;letter-spacing:-.01em}
 p{margin:0 0 1em}
 .wrap{max-width:820px;margin:0 auto;padding:0 18px}
 header{border-bottom:1px solid var(--line);background:var(--bg2)}
-.hin{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:14px;padding:12px 18px}
+.hin{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:14px;padding:12px 18px;flex-wrap:wrap}
 .brand{font-family:Georgia,serif;font-size:19px;color:var(--text)}
 .brand b{color:var(--gold)}
 .hin .btn{margin-left:auto}
 nav{display:flex;gap:14px;font-size:13.5px;color:var(--muted);flex-wrap:wrap}
 nav a{color:var(--muted)}
 nav a:hover{color:var(--gold2)}
+.diller{display:flex;gap:4px;font-size:12px}
+.diller a,.diller span{padding:5px 8px;border-radius:7px;border:1px solid var(--line);color:var(--muted)}
+.diller .on{background:rgba(216,184,120,.14);color:var(--gold2)}
 .btn{display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(#f0d9ae,#d8b878);color:#141008;font-weight:700;font-size:14px;padding:11px 20px;border-radius:999px}
 .btn.wa{background:linear-gradient(#3ae07d,#25d366);color:#05270f}
 .btn.tg{background:linear-gradient(#4bb8ea,#229ed9);color:#04202e}
@@ -58,6 +61,7 @@ footer a{color:var(--gold2)}
     <a href="/prices">Prices</a>
     <a href="/contact">Contact</a>
   </nav>
+  <div class="diller"><span class="on">EN</span><a href="/mk/centar-eskort" hreflang="mk" id="dilMk">MK</a></div>
   <a class="btn" href="https://wa.me/905415780226?text=Hello%2C%20I%20am%20writing%20from%20macedoniaescort.com%20for%20Skopje." target="_blank" rel="noopener">Catalog</a>
 </div></header>
 
@@ -145,7 +149,14 @@ document.getElementById("body").innerHTML=
   C.sss.map(([q,a])=>`<div class="block"><b>${q}</b><br>${a}</div>`).join("");
 
 const url="https://www.macedoniaescort.com/"+slug;
+const mkUrl="https://www.macedoniaescort.com/mk/"+slug.replace(/-escort$/,"-eskort");
 document.querySelector('link[rel="canonical"]').href=url;
+document.getElementById("dilMk").href=mkUrl;
+[["en",url],["mk",mkUrl],["x-default",url]].forEach(function(h){
+  const l=document.createElement("link");
+  l.rel="alternate"; l.hreflang=h[0]; l.href=h[1];
+  document.head.appendChild(l);
+});
 const bc=document.getElementById("ldCrumb");
 bc.textContent=JSON.stringify({"@context":"https://schema.org","@type":"BreadcrumbList",itemListElement:[
  {"@type":"ListItem",position:1,name:"Home",item:"https://www.macedoniaescort.com/"},
@@ -154,6 +165,6 @@ bc.textContent=JSON.stringify({"@context":"https://schema.org","@type":"Breadcru
 document.getElementById("others").innerHTML=Object.keys(D).filter(k=>k!==slug)
   .map(k=>`<a href="/${k}">${D[k].nm}</a>`).join("");
 </script>
-  <script src="/takip.js" defer></script>
+<script src="/takip.js" defer></script>
 </body>
 </html>
