@@ -1,13 +1,17 @@
 (function(){
   "use strict";
   var menu=document.querySelector(".rd-language");
-  if(!menu)return;
+  if(!menu||menu.dataset.rdLanguageInitialized==="1")return;
+  menu.dataset.rdLanguageInitialized="1";
+  // Remove any legacy static suggestions before evaluating the browser language.
+  function clearSuggestions(){document.querySelectorAll(".rd-language-suggestion").forEach(function(bar){bar.remove()})}
+  clearSuggestions();
   var current=(document.documentElement.lang||"en").toLowerCase().split("-")[0];
   var chosen=false;
   try{chosen=!!sessionStorage.getItem("rd_lang_choice")}catch(_){}
   function remember(){try{sessionStorage.setItem("rd_lang_choice","1")}catch(_){}}
-  function dismiss(){var bar=document.querySelector(".rd-language-suggestion");if(bar)bar.remove();remember()}
-  menu.addEventListener("click",function(e){if(e.target.closest("a[data-language-choice]"))remember()});
+  function dismiss(){clearSuggestions();remember()}
+  menu.addEventListener("click",function(e){if(e.target.closest("a[data-language-choice]"))dismiss()});
   document.addEventListener("click",function(e){if(menu.open&&!menu.contains(e.target))menu.open=false});
   document.addEventListener("keydown",function(e){if(e.key==="Escape"&&menu.open){menu.open=false;menu.querySelector("summary").focus()}});
   if(chosen)return;
