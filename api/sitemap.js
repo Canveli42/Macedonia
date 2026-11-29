@@ -10,6 +10,7 @@ export default function handler(req, res) {
     ["/contact", "0.7", "monthly"],
     ["/mk/kontakt", "0.7", "monthly"],
     ["/how-to-book-escort-skopje", "0.8", "monthly"],
+    ["/mk/kako-da-rezerviram-eskort", "0.8", "monthly"],
     ["/skopje-night-guide", "0.7", "monthly"],
     ["/mk/skopje-noke", "0.7", "monthly"],
     ["/centar-escort", "0.9", "weekly"],
