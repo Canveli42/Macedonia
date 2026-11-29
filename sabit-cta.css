@@ -1,0 +1,45 @@
+.sabit-cta {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 70;
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+  background: rgba(10,16,32,.96);
+  border-top: 1px solid rgba(216,184,120,.28);
+  backdrop-filter: blur(10px);
+  transform: translateY(115%);
+  transition: transform .22s ease;
+}
+.sabit-cta.on { transform: translateY(0); }
+.sabit-cta a {
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  border-radius: 999px;
+  font: 700 15px/1 system-ui,-apple-system,"Segoe UI",sans-serif;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.sabit-cta .sc-wa { background: linear-gradient(#3ae07d,#25d366); color: #05270f; }
+.sabit-cta .sc-tg { background: linear-gradient(#4bb8ea,#229ed9); color: #04202e; }
+.sabit-cta .sc-kapat {
+  flex: 0 0 38px;
+  width: 38px;
+  min-height: 46px;
+  border: 1px solid rgba(216,184,120,.28);
+  border-radius: 999px;
+  background: transparent;
+  color: #93a0b4;
+  font: 400 19px/1 system-ui,sans-serif;
+  cursor: pointer;
+}
+.sabit-cta a:focus-visible,
+.sabit-cta .sc-kapat:focus-visible { outline: 2px solid #e8c984; outline-offset: 2px; }
+body.sabit-acik { padding-bottom: 74px; }
+@media (min-width: 861px) { .sabit-cta { display: none; } }
+@media (prefers-reduced-motion: reduce) { .sabit-cta { transition: none; } }
