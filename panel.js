@@ -95,6 +95,7 @@ document.querySelectorAll('.tab').forEach(b => {
     b.classList.add('on');
     $(b.dataset.v).classList.remove('hide');
     if (b.dataset.v === 'vTrafik') T.yukle();
+    if (b.dataset.v === 'vIletisim') iCek();
   };
 });
 
@@ -444,5 +445,79 @@ $('tTemiz').onclick = async () => {
   } catch(e) { $('tMsg').textContent = 'Silinemedi: ' + tHata(e); $('tMsg').className='alt err'; }
   finally { btn.disabled = false; }
 };
+
+/* ---------- iletişim ---------- */
+const I = { yuk: false };
+
+function iYaz(metin, tur) {
+  const k = $('iKayit');
+  const d = document.createElement('div');
+  if (tur) d.className = tur;
+  d.textContent = metin;
+  k.appendChild(d);
+  k.scrollTop = k.scrollHeight;
+}
+
+async function iCek() {
+  if (!oturum) return;
+  try {
+    const { data: s } = await sb.auth.getSession();
+    const jwt = s?.session?.access_token;
+    if (!jwt) throw new Error('oturum yok');
+    const r = await fetch('/api/ayar', { headers: { Authorization: 'Bearer ' + jwt } });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.hata || ('HTTP ' + r.status));
+    if (j && j.wa) {
+      $('iWa').value = j.wa;
+      $('iTg').value = j.tg;
+      $('iDurum').textContent = 'Son değişiklik: ' + new Date(j.guncel).toLocaleString('tr-TR') + (j.guncelleyen ? ' · ' + j.guncelleyen : '');
+    } else {
+      $('iDurum').textContent = 'Kayıt yok. Değerleri girip dene.';
+    }
+  } catch (e) {
+    $('iDurum').textContent = 'Ayar okunamadı: ' + e.message;
+  }
+}
+
+async function iGonder(kuru) {
+  if (I.yuk) return;
+  const wa = $('iWa').value.replace(/[^\d]/g, '');
+  const tg = $('iTg').value.trim().replace(/^@/, '').replace(/^https?:\/\/t\.me\//i, '');
+  if (!/^[1-9]\d{9,14}$/.test(wa)) { $('iDurum').textContent = 'WhatsApp: ülke kodlu, 0 ile başlamayan 10-15 hane.'; return; }
+  if (!/^[A-Za-z][A-Za-z0-9_]{4,31}$/.test(tg)) { $('iDurum').textContent = 'Telegram kullanıcı adı geçersiz.'; return; }
+  if (!kuru && !confirm('Tüm site güncellenecek ve canlıya alınacak. Devam?')) return;
+
+  I.yuk = true;
+  $('iKaydet').disabled = true;
+  $('iDene').disabled = true;
+  $('iKayit').innerHTML = '';
+  $('iDurum').textContent = kuru ? 'Deneniyor…' : 'Uygulanıyor…';
+
+  try {
+    const { data: s } = await sb.auth.getSession();
+    const jwt = s?.session?.access_token;
+    if (!jwt) throw new Error('oturum yok');
+    const r = await fetch('/api/ayar', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + jwt },
+      body: JSON.stringify({ wa, tg, kuru })
+    });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.hata || ('HTTP ' + r.status));
+    (j.dosyalar || []).forEach(d => iYaz('· ' + d.yol + ' · ' + d.adet));
+    iYaz((kuru ? 'DENEME: ' : 'TAMAM: ') + j.toplam + ' değişiklik / ' + j.dosyaSayisi + ' dosya' + (j.commit ? ' · commit ' + j.commit.slice(0, 7) : ''));
+    $('iDurum').textContent = kuru ? 'Deneme bitti, henüz commit yok.' : 'Kaydedildi. Vercel ~1 dakika içinde yayına alır.';
+    if (!kuru) iCek();
+  } catch (e) {
+    $('iDurum').textContent = 'Hata: ' + e.message;
+  } finally {
+    I.yuk = false;
+    $('iKaydet').disabled = false;
+    $('iDene').disabled = false;
+  }
+}
+
+$('iKaydet').onclick = () => iGonder(false);
+$('iDene').onclick = () => iGonder(true);
 
 /* Mevcut dosyaları silme ve üzerine yazma, referans ve yedek doğrulamasına kadar kapalı. */
