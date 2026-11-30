@@ -114,6 +114,7 @@ button.mini{padding:6px 10px;font-size:12px;font-weight:600}
       <button class="tab" data-v="vKoru">Koruma</button>
       <button class="tab" data-v="vListe">Dosyalar</button>
       <button class="tab" data-v="vTrafik">Trafik</button>
+      <button class="tab" data-v="vIletisim">İletişim</button>
     </div>
 
     <div class="gorunum" id="vYukle">
@@ -208,10 +209,28 @@ button.mini{padding:6px 10px;font-size:12px;font-weight:600}
       </div>
     </div>
 
+    <div class="gorunum hide" id="vIletisim">
+      <div class="kart">
+        <h2>İletişim numaraları</h2>
+        <p class="alt">WhatsApp numarası ve Telegram kullanıcı adı; üç dildeki tüm sayfalarda, sabit mobil butonda ve yapısal veride tek seferde değişir. Kayıttan sonra Vercel otomatik yayına alır.</p>
+        <div class="ikili">
+          <div class="alan"><label for="iWa">WhatsApp (ülke kodlu)</label><input id="iWa" inputmode="numeric" autocomplete="off" placeholder="905551112233"></div>
+          <div class="alan"><label for="iTg">Telegram kullanıcı adı</label><input id="iTg" autocomplete="off" placeholder="PelinSkopje"></div>
+        </div>
+        <div class="ikili">
+          <button id="iDene" class="ghost">Dene (commit yok)</button>
+          <button id="iKaydet">Kaydet ve yayına al</button>
+        </div>
+        <div id="iKayit" class="alt" style="font-family:ui-monospace,Menlo,monospace;font-size:12px;background:#0a0a0a;border:1px solid var(--y);border-radius:9px;padding:10px;height:150px;overflow:auto;white-space:pre-wrap;margin-top:14px"></div>
+        <p id="iDurum" class="alt" style="margin:10px 0 0"></p>
+        <p class="alt" style="margin:14px 0 0;font-size:12px">Önce "Dene" ile kaç yerde değişeceğini gör, sonra kaydet. İki kayıt arasında birkaç saniye bırak.</p>
+      </div>
+    </div>
+
   </section>
 </main>
 
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
-<script type="module" src="/panel.js?v=1"></script>
+<script type="module" src="/panel.js?v=2"></script>
 </body>
 </html>
