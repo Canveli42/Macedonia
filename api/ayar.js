@@ -30,7 +30,7 @@ async function gh(yol, sec = {}) {
 
 async function kullanici(req) {
   const h = req.headers.authorization || "";
-  if (!h.startsWith("Bearer ") || !SB_KEY) return null;
+  if (!h.startsWith("Bearer ")) return null;
   const r = await fetch(SB_URL + "/auth/v1/user", { headers: { apikey: SB_KEY, Authorization: h } });
   if (!r.ok) return null;
   const u = await r.json().catch(() => null);
@@ -53,9 +53,10 @@ function cevir(s, wa, tg) {
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
 
+  if (!SB_KEY) return res.status(500).json({ hata: "SUPABASE_ANON_KEY tanımlı değil." });
+
   const u = await kullanici(req);
   if (!u) return res.status(401).json({ hata: "Oturum gerekli." });
-  if (!SB_KEY) return res.status(500).json({ hata: "SUPABASE_ANON_KEY tanımlı değil." });
 
   if (req.method === "GET") {
     const r = await fetch(SB_URL + "/rest/v1/ayar?select=wa,tg,guncel,guncelleyen&id=eq.1", {
