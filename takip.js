@@ -73,7 +73,7 @@
 
   if (window.matchMedia && window.matchMedia("(max-width: 860px)").matches && !document.querySelector("script[data-sabit]")) {
     var s = document.createElement("script");
-    s.src = "/sabit.js?v=1";
+    s.src = "/sabit.js?v=2";
     s.defer = true;
     s.setAttribute("data-sabit", "1");
     document.head.appendChild(s);
