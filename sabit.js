@@ -32,7 +32,7 @@
     return encodeURIComponent(t);
   }
 
-  var wa = "https://wa.me/905414780755?text=" + metin(m.bolge);
+  var wa = "https://wa.me/905415780226?text=" + metin(m.bolge);
   var tg = "https://t.me/PelinSkopje?text=" + metin(m.bolge);
 
   var link = document.createElement("link");
